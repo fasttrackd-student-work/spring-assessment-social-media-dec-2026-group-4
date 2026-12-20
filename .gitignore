@@ -1,0 +1,41 @@
+# Build output
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Local settings and secrets
+.env
+*.local.properties
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Eclipse / Spring Tool Suite
+.project
+.classpath
+.settings/
+.factorypath
+.apt_generated/
+.springBeans
+.sts4-cache/
+bin/
+
+# VS Code
+.vscode/
+
+# NetBeans
+nbproject/private/
+build/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Node (newman is installed globally, not in this repo)
+node_modules/

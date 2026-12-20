@@ -1,0 +1,4944 @@
+{
+	"info": {
+		"name": "Social Media Test Suite",
+		"description": "Collection of endpoints to test the APIs the students create for their second assessment.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "User",
+			"item": [
+				{
+					"name": "Get Empty Users",
+					"item": [
+						{
+							"name": "Get All Users Empty",
+							"event": [
+								{
+									"listen": "prerequest",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// New run: clear the records the final 'Error cases' request scores.",
+											"pm.collectionVariables.unset('errorCases')",
+											"pm.collectionVariables.unset('workingRoutes')"
+										]
+									}
+								},
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('users')",
+											"",
+											"pm.test(\"Returns an empty array\", () => {",
+											"  pm.expect(sm.arr().length).to.eql(0)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users"
+									]
+								},
+								"description": "Initially no users have been created so this method should return an empty array.\n\nStatus Expected: success\nExpected Response: [ ] (an empty array)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get NonExisting User",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@doesNotExist",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@doesNotExist"
+									]
+								},
+								"description": "Attempts to get a user that doesn't exist in the database (at this point in testing). Should return an error code with no response body.\n\nExpected Status: error (400s && 500s) (Preferably a 404 Not Found!)\nExpected Body: none"
+							},
+							"response": []
+						}
+					],
+					"description": "Test getter endpoints before actually creating any users.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				},
+				{
+					"name": "Create New Users",
+					"item": [
+						{
+							"name": "Create FirstUser Fail (No Email)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n    \"username\": \"{{firstUser}}\",\n    \"password\": \"{{password}}\"\n  },\n  \"profile\": {\n    \"firstName\": \"{{firstUserFirstName}}\",\n    \"lastName\": \"{{firstUserLastName}}\",\n    \"phone\": \"{{firstUserPhone}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users"
+									]
+								},
+								"description": "If a user tries to create a user without a password, an error code of some kind should be sent in leu of a response.\n\nExpected Status: An \"error\" status code. Somewhere in the 400s or 500s.\nNo Response Body expected. If the student adds more advanced error handling though, we should not penalize them."
+							},
+							"response": []
+						},
+						{
+							"name": "Create FirstUser Fail (No Password)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n    \"username\": \"{{firstUser}}\"\n  },\n  \"profile\": {\n  \t\"email\": \"{{firstUserEmail}}\",\n    \"firstName\": \"{{firstUserFirstName}}\",\n    \"lastName\": \"{{firstUserLastName}}\",\n    \"phone\": \"{{firstUserPhone}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users"
+									]
+								},
+								"description": "If a user tries to create a user without a password, an error code of some kind should be sent in leu of a response.\n\nExpected Status: An \"error\" status code. Somewhere in the 400s or 500s.\nNo Response Body expected. If the student adds more advanced error handling though, we should not penalize them."
+							},
+							"response": []
+						},
+						{
+							"name": "Create FirstUser Fail (No Username)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n    \"password\": \"{{password}}\"\n  },\n  \"profile\": {\n  \t\"email\": \"{{firstUserEmail}}\",\n    \"firstName\": \"{{firstUserFirstName}}\",\n    \"lastName\": \"{{firstUserLastName}}\",\n    \"phone\": \"{{firstUserPhone}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users"
+									]
+								},
+								"description": "If a user tries to create a user without a username, an error code of some kind should be sent in leu of a response.\n\nExpected Status: An \"error\" status code. Somewhere in the 400s or 500s.\nNo Response Body expected. If the student adds more advanced error handling though, we should not penalize them."
+							},
+							"response": []
+						},
+						{
+							"name": "Create FirstUser",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('user')",
+											"",
+											"pm.test(\"Username is correct\", () => {",
+											"  pm.expect(sm.obj().username).to.eql(sm.env('firstUser'))",
+											"})",
+											"",
+											"pm.test(\"Joined date was set\", () => {",
+											"  const joined = sm.obj().joined",
+											"  pm.expect(joined).to.exist",
+											"  pm.environment.set('firstUserJoined', joined)",
+											"})",
+											"",
+											"pm.test(\"Profile is correct\", () => {",
+											"  sm.profileMatches(sm.obj().profile, 1)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n  \t\"username\": \"{{firstUser}}\",\n    \"password\": \"{{password}}\"\n  },\n  \"profile\": {\n    \"email\": \"{{firstUserEmail}}\",\n    \"firstName\": \"{{firstUserFirstName}}\",\n    \"lastName\": \"{{firstUserLastName}}\",\n    \"phone\": \"{{firstUserPhone}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users"
+									]
+								},
+								"description": "If a user tries to create a user without a username, an error code of some kind should be sent in leu of a response.\n\nExpected Status: An \"error\" status code. Somewhere in the 400s or 500s.\nNo Response Body expected. If the student adds more advanced error handling though, we should not penalize them."
+							},
+							"response": []
+						},
+						{
+							"name": "Create FirstUser Again",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n    \"username\": \"{{firstUser}}\",\n    \"password\": \"{{password}}\"\n  },\n  \"profile\": {\n    \"email\": \"{{firstUserEmail}}\",\n    \"firstName\": \"{{firstUserFirstName}}\",\n    \"lastName\": \"{{firstUserLastName}}\",\n    \"phone\": \"{{firstUserPhone}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users"
+									]
+								},
+								"description": "If a user tries to create a user without a username, an error code of some kind should be sent in leu of a response.\n\nExpected Status: An \"error\" status code. Somewhere in the 400s or 500s.\nNo Response Body expected. If the student adds more advanced error handling though, we should not penalize them."
+							},
+							"response": []
+						},
+						{
+							"name": "Create SecondUser Fail (No Credentials)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"profile\": {\n    \"email\": \"{{secondUserEmail}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users"
+									]
+								},
+								"description": "If a user tries to create a user without any credentials, an error code of some kind should be sent in leu of a response.\n\nExpected Status: An \"error\" status code. Somewhere in the 400s or 500s.\nNo Response Body expected. If the student adds more advanced error handling though, we should not penalize them."
+							},
+							"response": []
+						},
+						{
+							"name": "Create SecondUser Fail (Empty Request)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users"
+									]
+								},
+								"description": "If a user tries to create a user with an empty request, an error code of some kind should be sent in leu of a response.\n\nExpected Status: An \"error\" status code. Somewhere in the 400s or 500s.\nNo Response Body expected. If the student adds more advanced error handling though, we should not penalize them."
+							},
+							"response": []
+						},
+						{
+							"name": "Create SecondUser Fail (No Profile)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n    \"username\": \"{{secondUser}}\",\n    \"password\": \"{{password}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users"
+									]
+								},
+								"description": "If a user tries to create a user with no profile at all, an error code of some kind should be sent in leu of a response.\n\nExpected Status: An \"error\" status code. Somewhere in the 400s or 500s.\nNo Response Body expected. If the student adds more advanced error handling though, we should not penalize them."
+							},
+							"response": []
+						},
+						{
+							"name": "Create SecondUser",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('user')",
+											"",
+											"pm.test(\"Username is correct\", () => {",
+											"  pm.expect(sm.obj().username).to.eql(sm.env('secondUser'))",
+											"})",
+											"",
+											"pm.test(\"Joined date was set\", () => {",
+											"  const joined = sm.obj().joined",
+											"  pm.expect(joined).to.exist",
+											"  pm.environment.set('secondUserJoined', joined)",
+											"})",
+											"",
+											"pm.test(\"Profile is correct\", () => {",
+											"  sm.profileMatches(sm.obj().profile, 2)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n  \t\"username\": \"{{secondUser}}\",\n  \t\"password\": \"{{password}}\"\n  },\n  \"profile\": {\n    \"firstName\": \"{{secondUserFirstName}}\",\n    \"lastName\": \"{{secondUserLastName}}\",\n    \"email\": \"{{secondUserEmail}}\",\n    \"phone\": \"{{secondUserPhone}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users"
+									]
+								},
+								"description": "If a user tries to create a user with an empty request, an error code of some kind should be sent in leu of a response.\n\nExpected Status: An \"error\" status code. Somewhere in the 400s or 500s.\nNo Response Body expected. If the student adds more advanced error handling though, we should not penalize them."
+							},
+							"response": []
+						},
+						{
+							"name": "Create SecondUser Again",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n    \"username\": \"{{secondUser}}\",\n    \"password\": \"{{password}}\"\n  },\n  \"profile\": {\n    \"email\": \"{{secondUserEmail}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users"
+									]
+								},
+								"description": "If a user tries to create a user with an empty request, an error code of some kind should be sent in leu of a response.\n\nExpected Status: An \"error\" status code. Somewhere in the 400s or 500s.\nNo Response Body expected. If the student adds more advanced error handling though, we should not penalize them."
+							},
+							"response": []
+						}
+					],
+					"description": "Tests for creating new users.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				},
+				{
+					"name": "Update User",
+					"item": [
+						{
+							"name": "Update NonExisting User",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n    \"username\": \"doesn't matter\",\n    \"password\": \"probably shouldn't be one\"\n  },\n  \"profile\": {\n    \"email\": \"test@test.com\",\n    \"firstName\": \"filling this in for funzies\",\n    \"lastName\": \"literally doesn't matter\",\n    \"phone\": \"not going to work!\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@nonExisting",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@nonExisting"
+									]
+								},
+								"description": "Attempts to update a user that does not exist (at least at this point in testing). Should return an error with no response body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "Update SecondUser Fail (No Username)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n    \"password\": \"{{password}}\"\n  },\n  \"profile\": {\n    \"email\": \"{{secondUserEmail}}\",\n    \"firstName\": \"{{secondUserFirstName}}\",\n    \"lastName\": \"{{secondUserLastName}}\",\n    \"phone\": \"{{secondUserPhone}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}"
+									]
+								},
+								"description": "Attempts to update the secondUser with no username provided. Should return an error and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "Update SecondUser Fail (No Password)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n  \t\"username\": \"{{secondUser}}\"\n  },\n  \"profile\": {\n    \"email\": \"{{secondUserEmail}}\",\n    \"firstName\": \"{{secondUserFirstName}}\",\n    \"lastName\": \"{{secondUserLastName}}\",\n    \"phone\": \"{{secondUserPhone}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}"
+									]
+								},
+								"description": "Attempts to update the secondUser with no password provided. Should return an error and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "Update SecondUser Fail (No Credentials)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"profile\": {\n    \"email\": \"{{secondUserEmail}}\",\n    \"firstName\": \"{{secondUserFirstName}}\",\n    \"lastName\": \"{{secondUserLastName}}\",\n    \"phone\": \"{{secondUserPhone}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}"
+									]
+								},
+								"description": "Updates the profile of a user with the given username. If no such user exists, the user is deleted, or the provided credentials do not match the user, an error should be sent in lieu of a response. In the case of a successful update, the returned user should contain the updated data.\n\nRequest:\n{\n  \"credentials\": {\n    \"username\": \"{username}\",\n    \"password\": \"{password}\"\n  },\n  \"profile\": {\n    \"firstName\": \"{firstName}\",\n    \"lastName\": \"{lastName}\",\n    \"email\": \"{email}\",\n    \"phone\": \"{phoneNumber}\"\n  }\n}\n\nResponse:\n{\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n        \"firstName\": \"{firstName}\",\n        \"lastName\": \"{lastName}\",\n        \"email\": \"{email}\",\n        \"phone\": \"{phoneNumber}\"\n    }\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Update SecondUser Fail (No Profile)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n    \"username\": \"{{secondUser}}\",\n    \"password\": \"{{password}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}"
+									]
+								},
+								"description": "Updates the profile of a user with the given username. If no such user exists, the user is deleted, or the provided credentials do not match the user, an error should be sent in lieu of a response. In the case of a successful update, the returned user should contain the updated data.\n\nRequest:\n{\n  \"credentials\": {\n    \"username\": \"{username}\",\n    \"password\": \"{password}\"\n  },\n  \"profile\": {\n    \"firstName\": \"{firstName}\",\n    \"lastName\": \"{lastName}\",\n    \"email\": \"{email}\",\n    \"phone\": \"{phoneNumber}\"\n  }\n}\n\nResponse:\n{\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n        \"firstName\": \"{firstName}\",\n        \"lastName\": \"{lastName}\",\n        \"email\": \"{email}\",\n        \"phone\": \"{phoneNumber}\"\n    }\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Update SecondUser First Empty",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('user')",
+											"",
+											"pm.test(\"Username is correct\", () => {",
+											"  pm.expect(sm.obj().username).to.eql(sm.env('secondUser'))",
+											"})",
+											"",
+											"pm.test(\"Joined has not been modified\", () => {",
+											"  sm.sameTime(sm.obj().joined, sm.env('secondUserJoined'))",
+											"})",
+											"",
+											"pm.test(\"Profile is correct\", () => {",
+											"  sm.profileMatches(sm.obj().profile, 2)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n    \"username\": \"{{secondUser}}\",\n    \"password\": \"{{password}}\"\n  },\n  \"profile\": {\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}"
+									]
+								},
+								"description": "Updates the profile of a user with the given username. If no such user exists, the user is deleted, or the provided credentials do not match the user, an error should be sent in lieu of a response. In the case of a successful update, the returned user should contain the updated data.\n\nRequest:\n{\n  \"credentials\": {\n    \"username\": \"{username}\",\n    \"password\": \"{password}\"\n  },\n  \"profile\": {\n    \"firstName\": \"{firstName}\",\n    \"lastName\": \"{lastName}\",\n    \"email\": \"{email}\",\n    \"phone\": \"{phoneNumber}\"\n  }\n}\n\nResponse:\n{\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n        \"firstName\": \"{firstName}\",\n        \"lastName\": \"{lastName}\",\n        \"email\": \"{email}\",\n        \"phone\": \"{phoneNumber}\"\n    }\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Update SecondUser",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('user')",
+											"",
+											"pm.test(\"Username is correct\", () => {",
+											"  pm.expect(sm.obj().username).to.eql(sm.env('secondUser'))",
+											"})",
+											"",
+											"pm.test(\"Joined has not been modified\", () => {",
+											"  sm.sameTime(sm.obj().joined, sm.env('secondUserJoined'))",
+											"})",
+											"",
+											"pm.test(\"Profile is correct\", () => {",
+											"  sm.profileMatches(sm.obj().profile, 2)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n    \"username\": \"{{secondUser}}\",\n    \"password\": \"{{password}}\"\n  },\n  \"profile\": {\n    \"email\": \"{{secondUserEmail}}\",\n    \"firstName\": \"{{secondUserFirstName}}\",\n    \"lastName\": \"{{secondUserLastName}}\",\n    \"phone\": \"{{secondUserPhone}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}"
+									]
+								},
+								"description": "Updates the profile of a user with the given username. If no such user exists, the user is deleted, or the provided credentials do not match the user, an error should be sent in lieu of a response. In the case of a successful update, the returned user should contain the updated data.\n\nRequest:\n{\n  \"credentials\": {\n    \"username\": \"{username}\",\n    \"password\": \"{password}\"\n  },\n  \"profile\": {\n    \"firstName\": \"{firstName}\",\n    \"lastName\": \"{lastName}\",\n    \"email\": \"{email}\",\n    \"phone\": \"{phoneNumber}\"\n  }\n}\n\nResponse:\n{\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n        \"firstName\": \"{firstName}\",\n        \"lastName\": \"{lastName}\",\n        \"email\": \"{email}\",\n        \"phone\": \"{phoneNumber}\"\n    }\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Update SecondUser Second Empty",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('user')",
+											"",
+											"pm.test(\"Username is correct\", () => {",
+											"  pm.expect(sm.obj().username).to.eql(sm.env('secondUser'))",
+											"})",
+											"",
+											"pm.test(\"Joined has not been modified\", () => {",
+											"  sm.sameTime(sm.obj().joined, sm.env('secondUserJoined'))",
+											"})",
+											"",
+											"pm.test(\"Profile is correct\", () => {",
+											"  sm.profileMatches(sm.obj().profile, 2)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n    \"username\": \"{{secondUser}}\",\n    \"password\": \"{{password}}\"\n  },\n  \"profile\": {\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}"
+									]
+								},
+								"description": "Updates the profile of a user with the given username. If no such user exists, the user is deleted, or the provided credentials do not match the user, an error should be sent in lieu of a response. In the case of a successful update, the returned user should contain the updated data.\n\nRequest:\n{\n  \"credentials\": {\n    \"username\": \"{username}\",\n    \"password\": \"{password}\"\n  },\n  \"profile\": {\n    \"firstName\": \"{firstName}\",\n    \"lastName\": \"{lastName}\",\n    \"email\": \"{email}\",\n    \"phone\": \"{phoneNumber}\"\n  }\n}\n\nResponse:\n{\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n        \"firstName\": \"{firstName}\",\n        \"lastName\": \"{lastName}\",\n        \"email\": \"{email}\",\n        \"phone\": \"{phoneNumber}\"\n    }\n}"
+							},
+							"response": []
+						}
+					],
+					"description": "Tests for updating a user's information.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				},
+				{
+					"name": "Get Existing Users",
+					"item": [
+						{
+							"name": "Get All Users",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('users')",
+											"",
+											"pm.test(\"Returns 2 items\", () => {",
+											"  pm.expect(sm.arr().length).to.eql(2)",
+											"})",
+											"",
+											"pm.test(\"Contains the firstUser and the secondUser\", () => {",
+											"  pm.expect(sm.usernames()).to.include.members([sm.env('firstUser'), sm.env('secondUser')])",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users"
+									]
+								},
+								"description": "Initially no users have been created so this method should return an empty array.\n\nStatus Expected: success\nExpected Response: [ ] (an empty array)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get FirstUser",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('user')",
+											"",
+											"pm.test(\"Username is correct\", () => {",
+											"  pm.expect(sm.obj().username).to.eql(sm.env('firstUser'))",
+											"})",
+											"",
+											"pm.test(\"Joined has not been modified\", () => {",
+											"  sm.sameTime(sm.obj().joined, sm.env('firstUserJoined'))",
+											"})",
+											"",
+											"pm.test(\"Profile is correct\", () => {",
+											"  sm.profileMatches(sm.obj().profile, 1)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}"
+									]
+								},
+								"description": "Initially no users have been created so this method should return an empty array.\n\nStatus Expected: success\nExpected Response: [ ] (an empty array)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondUser",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('user')",
+											"",
+											"pm.test(\"Username is correct\", () => {",
+											"  pm.expect(sm.obj().username).to.eql(sm.env('secondUser'))",
+											"})",
+											"",
+											"pm.test(\"Joined has not been modified\", () => {",
+											"  sm.sameTime(sm.obj().joined, sm.env('secondUserJoined'))",
+											"})",
+											"",
+											"pm.test(\"Profile is correct\", () => {",
+											"  sm.profileMatches(sm.obj().profile, 2)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}"
+									]
+								},
+								"description": "Initially no users have been created so this method should return an empty array.\n\nStatus Expected: success\nExpected Response: [ ] (an empty array)"
+							},
+							"response": []
+						}
+					],
+					"description": "Tests for retrieving users from the database.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				},
+				{
+					"name": "Follow and Unfollow",
+					"item": [
+						{
+							"name": "Get Random Followers",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@random/followers",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@random",
+										"followers"
+									]
+								},
+								"description": "Retrieves the followers of the user with the given username. Only active users should be included in the response. If no active user with the given username exists, an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Users\n\t{\n\t\t\"username\": \"string\",\n\t\t\"profile\": {\n\t\t\t\"firstName\"?: \"string\",\n\t\t\t\"lastName\"?: \"string\",\n\t\t\t\"email\": \"string\",\n\t\t\t\"phone\"?: \"string\"\n\t\t},\n\t\t\"joined\": timestamp\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "Get Random Following",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@random/following",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@random",
+										"following"
+									]
+								},
+								"description": "Retrieves the followers of the user with the given username. Only active users should be included in the response. If no active user with the given username exists, an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Users\n\t{\n\t\t\"username\": \"string\",\n\t\t\"profile\": {\n\t\t\t\"firstName\"?: \"string\",\n\t\t\t\"lastName\"?: \"string\",\n\t\t\t\"email\": \"string\",\n\t\t\t\"phone\"?: \"string\"\n\t\t},\n\t\t\"joined\": timestamp\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "FirstUser Follow SecondUser Fail (No Credentials)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}/follow",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}",
+										"follow"
+									]
+								},
+								"description": "Attempts to follow the secondUser without providing the credentials of the firstUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "FirstUser Follow SecondUser Fail (No Password)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"{{firstUser}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}/follow",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}",
+										"follow"
+									]
+								},
+								"description": "Attempts to follow the secondUser without providing the password of the firstUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "FirstUser Follow SecondUser Fail (No Username)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}/follow",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}",
+										"follow"
+									]
+								},
+								"description": "Attempts to follow the secondUser without providing the username of the firstUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "FirstUser Follow SecondUser",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"{{firstUser}}\",\n  \"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}/follow",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}",
+										"follow"
+									]
+								},
+								"description": "Attempts to follow the secondUser without providing the username of the firstUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "FirstUser Follow SecondUser Again",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n\t  \"username\": \"{{firstUser}}\",\n\t  \"password\": \"{{password}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}/follow",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}",
+										"follow"
+									]
+								},
+								"description": "Attempts to follow the secondUser without providing the username of the firstUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondUser Followers",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('users')",
+											"",
+											"pm.test(\"Contains only the firstUser\", () => {",
+											"  pm.expect(sm.usernames()).to.have.members([sm.env('firstUser')])",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}/followers",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}",
+										"followers"
+									]
+								},
+								"description": "Retrieves the followers of the user with the given username. Only active users should be included in the response. If no active user with the given username exists, an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Users\n\t{\n\t\t\"username\": \"string\",\n\t\t\"profile\": {\n\t\t\t\"firstName\"?: \"string\",\n\t\t\t\"lastName\"?: \"string\",\n\t\t\t\"email\": \"string\",\n\t\t\t\"phone\"?: \"string\"\n\t\t},\n\t\t\"joined\": timestamp\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "Get FirstUser Following",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('users')",
+											"",
+											"pm.test(\"Contains only the secondUser\", () => {",
+											"  pm.expect(sm.usernames()).to.have.members([sm.env('secondUser')])",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/following",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"following"
+									]
+								},
+								"description": "Retrieves the followers of the user with the given username. Only active users should be included in the response. If no active user with the given username exists, an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Users\n\t{\n\t\t\"username\": \"string\",\n\t\t\"profile\": {\n\t\t\t\"firstName\"?: \"string\",\n\t\t\t\"lastName\"?: \"string\",\n\t\t\t\"email\": \"string\",\n\t\t\t\"phone\"?: \"string\"\n\t\t},\n\t\t\"joined\": timestamp\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "SecondUser Follow FirstUser",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"{{secondUser}}\",\n  \"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/follow",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"follow"
+									]
+								},
+								"description": "Attempts to follow the secondUser without providing the username of the firstUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "SecondUser Follow FirstUser Again",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n\t  \"username\": \"{{secondUser}}\",\n\t  \"password\": \"{{password}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/follow",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"follow"
+									]
+								},
+								"description": "Attempts to follow the secondUser without providing the username of the firstUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "Get FirstUser Followers",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('users')",
+											"",
+											"pm.test(\"Contains only the secondUser\", () => {",
+											"  pm.expect(sm.usernames()).to.have.members([sm.env('secondUser')])",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/followers",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"followers"
+									]
+								},
+								"description": "Retrieves the followers of the user with the given username. Only active users should be included in the response. If no active user with the given username exists, an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Users\n\t{\n\t\t\"username\": \"string\",\n\t\t\"profile\": {\n\t\t\t\"firstName\"?: \"string\",\n\t\t\t\"lastName\"?: \"string\",\n\t\t\t\"email\": \"string\",\n\t\t\t\"phone\"?: \"string\"\n\t\t},\n\t\t\"joined\": timestamp\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondUser Following",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('users')",
+											"",
+											"pm.test(\"Contains only the firstUser\", () => {",
+											"  pm.expect(sm.usernames()).to.have.members([sm.env('firstUser')])",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}/following",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}",
+										"following"
+									]
+								},
+								"description": "Retrieves the followers of the user with the given username. Only active users should be included in the response. If no active user with the given username exists, an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Users\n\t{\n\t\t\"username\": \"string\",\n\t\t\"profile\": {\n\t\t\t\"firstName\"?: \"string\",\n\t\t\t\"lastName\"?: \"string\",\n\t\t\t\"email\": \"string\",\n\t\t\t\"phone\"?: \"string\"\n\t\t},\n\t\t\"joined\": timestamp\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "SecondUser Unfollow DoesNotExist",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"{{secondUser}}\",\n  \"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@doesNotExist/unfollow",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@doesNotExist",
+										"unfollow"
+									]
+								},
+								"description": "Attempts to unfollow a non-existent user. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "SecondUser Unfollow FirstUser Fail (No Credentials)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/unfollow",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"unfollow"
+									]
+								},
+								"description": "Attempts to unfollow the firstUser without providing the credentials of the secondUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "SecondUser Unfollow FirstUser Fail (No Password)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"{{secondUser}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/unfollow",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"unfollow"
+									]
+								},
+								"description": "Attempts to unfollow the firstUser without providing the password of the secondUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "SecondUser Unfollow FirstUser Fail (No Username)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/unfollow",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"unfollow"
+									]
+								},
+								"description": "Attempts to unfollow the firstUser without providing the username of the secondUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "SecondUser Unfollow FirstUser",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \t\"username\": \"{{secondUser}}\",\n  \t\"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/unfollow",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"unfollow"
+									]
+								},
+								"description": "Attempts to unfollow the firstUser without providing the username of the secondUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "SecondUser Unfollow FirstUser Again",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \t\"username\": \"{{secondUser}}\",\n  \t\"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/unfollow",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"unfollow"
+									]
+								},
+								"description": "Attempts to unfollow the firstUser without providing the username of the secondUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "Get FirstUser Followers Empty",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('users')",
+											"",
+											"pm.test(\"Returns an empty array\", () => {",
+											"  pm.expect(sm.arr().length).to.eql(0)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/followers",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"followers"
+									]
+								},
+								"description": "Retrieves the followers of the user with the given username. Only active users should be included in the response. If no active user with the given username exists, an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Users\n\t{\n\t\t\"username\": \"string\",\n\t\t\"profile\": {\n\t\t\t\"firstName\"?: \"string\",\n\t\t\t\"lastName\"?: \"string\",\n\t\t\t\"email\": \"string\",\n\t\t\t\"phone\"?: \"string\"\n\t\t},\n\t\t\"joined\": timestamp\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondUser Following Empty",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('users')",
+											"",
+											"pm.test(\"Returns an empty array\", () => {",
+											"  pm.expect(sm.arr().length).to.eql(0)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}/following",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}",
+										"following"
+									]
+								},
+								"description": "Retrieves the followers of the user with the given username. Only active users should be included in the response. If no active user with the given username exists, an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Users\n\t{\n\t\t\"username\": \"string\",\n\t\t\"profile\": {\n\t\t\t\"firstName\"?: \"string\",\n\t\t\t\"lastName\"?: \"string\",\n\t\t\t\"email\": \"string\",\n\t\t\t\"phone\"?: \"string\"\n\t\t},\n\t\t\"joined\": timestamp\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "SecondUser Follow FirstUser After Unfollow",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"username\": \"{{secondUser}}\",\n    \"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/follow",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"follow"
+									]
+								},
+								"description": "Attempts to follow the secondUser without providing the username of the firstUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "SecondUser Follow FirstUser Again After Unfollow",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"username\": \"{{secondUser}}\",\n    \"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/follow",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"follow"
+									]
+								},
+								"description": "Attempts to follow the secondUser without providing the username of the firstUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						}
+					],
+					"description": "Tests for following and unfollowing users",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				},
+				{
+					"name": "User Feed, Tweets, & Mentions",
+					"item": [
+						{
+							"name": "Get RandomUser Feed",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@randomUser/feed",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@randomUser",
+										"feed"
+									]
+								},
+								"description": "Retrieves all (non-deleted) tweets authored by the user with the given username, as well as all (non-deleted) tweets authored by users the given user is following. This includes simple tweets, reposts, and replies. The tweets should appear in reverse-chronological order. If no active user with that username exists (deleted or never created), an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Tweets\n\t{\n\t\t\"id\": integer,\n\t\t\"author\": {\n\t\t\t\"username\": \"string\",\n\t\t\t\"profile\": {\n\t\t\t\t\"firstName\"?: \"string\",\n\t\t\t\t\"lastName\"?: \"string\",\n\t\t\t\t\"email\": \"string\",\n\t\t\t\t\"phone\"?: \"string\"\n\t\t\t},\n\t\t\t\"joined\": timestamp\n\t\t},\n\t\t\"posted\": timestamp,\n\t\t\"content\"?: \"string\",\n\t\t\"inReplyTo\"?: {Tweet},\n\t\t\"repostOf\"?: {Tweet}\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "Get RandomUser Tweets",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@randomUser/tweets",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@randomUser",
+										"tweets"
+									]
+								},
+								"description": "Retrieves all (non-deleted) tweets authored by the user with the given username. This includes simple tweets, reposts, and replies. The tweets should appear in reverse-chronological order. If no active user with that username exists (deleted or never created), an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Tweets\n\t{\n\t\t\"id\": integer,\n\t\t\"author\": {\n\t\t\t\"username\": \"string\",\n\t\t\t\"profile\": {\n\t\t\t\t\"firstName\"?: \"string\",\n\t\t\t\t\"lastName\"?: \"string\",\n\t\t\t\t\"email\": \"string\",\n\t\t\t\t\"phone\"?: \"string\"\n\t\t\t},\n\t\t\t\"joined\": timestamp\n\t\t},\n\t\t\"posted\": timestamp,\n\t\t\"content\"?: \"string\",\n\t\t\"inReplyTo\"?: {Tweet},\n\t\t\"repostOf\"?: {Tweet}\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "Get RandomUser Mentions",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@randomUser/mentions",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@randomUser",
+										"mentions"
+									]
+								},
+								"description": "Retrieves all (non-deleted) tweets in which the user with the given username is mentioned. The tweets should appear in reverse-chronological order. If no active user with that username exists, an error should be sent in lieu of a response.\n\nA user is considered \"mentioned\" by a tweet if the tweet has content and the user's username appears in that content following a ```@```.\n\n#### Response\n```\n[ // Array of Tweets\n\t{\n\t\t\"id\": integer,\n\t\t\"author\": {\n\t\t\t\"username\": \"string\",\n\t\t\t\"profile\": {\n\t\t\t\t\"firstName\"?: \"string\",\n\t\t\t\t\"lastName\"?: \"string\",\n\t\t\t\t\"email\": \"string\",\n\t\t\t\t\"phone\"?: \"string\"\n\t\t\t},\n\t\t\t\"joined\": timestamp\n\t\t},\n\t\t\"posted\": timestamp,\n\t\t\"content\"?: \"string\",\n\t\t\"inReplyTo\"?: {Tweet},\n\t\t\"repostOf\"?: {Tweet}\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondUser Feed",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweets')",
+											"",
+											"pm.test(\"Returns an empty array\", () => {",
+											"  pm.expect(sm.arr().length).to.eql(0)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}/feed",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}",
+										"feed"
+									]
+								},
+								"description": "Retrieves all (non-deleted) tweets authored by the user with the given username, as well as all (non-deleted) tweets authored by users the given user is following. This includes simple tweets, reposts, and replies. The tweets should appear in reverse-chronological order. If no active user with that username exists (deleted or never created), an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Tweets\n\t{\n\t\t\"id\": integer,\n\t\t\"author\": {\n\t\t\t\"username\": \"string\",\n\t\t\t\"profile\": {\n\t\t\t\t\"firstName\"?: \"string\",\n\t\t\t\t\"lastName\"?: \"string\",\n\t\t\t\t\"email\": \"string\",\n\t\t\t\t\"phone\"?: \"string\"\n\t\t\t},\n\t\t\t\"joined\": timestamp\n\t\t},\n\t\t\"posted\": timestamp,\n\t\t\"content\"?: \"string\",\n\t\t\"inReplyTo\"?: {Tweet},\n\t\t\"repostOf\"?: {Tweet}\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondUser Tweets Empty",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweets')",
+											"",
+											"pm.test(\"Returns an empty array\", () => {",
+											"  pm.expect(sm.arr().length).to.eql(0)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}/tweets",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}",
+										"tweets"
+									]
+								},
+								"description": "Retrieves all (non-deleted) tweets authored by the user with the given username. This includes simple tweets, reposts, and replies. The tweets should appear in reverse-chronological order. If no active user with that username exists (deleted or never created), an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Tweets\n\t{\n\t\t\"id\": integer,\n\t\t\"author\": {\n\t\t\t\"username\": \"string\",\n\t\t\t\"profile\": {\n\t\t\t\t\"firstName\"?: \"string\",\n\t\t\t\t\"lastName\"?: \"string\",\n\t\t\t\t\"email\": \"string\",\n\t\t\t\t\"phone\"?: \"string\"\n\t\t\t},\n\t\t\t\"joined\": timestamp\n\t\t},\n\t\t\"posted\": timestamp,\n\t\t\"content\"?: \"string\",\n\t\t\"inReplyTo\"?: {Tweet},\n\t\t\"repostOf\"?: {Tweet}\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						}
+					],
+					"description": "Tests for individual user's feeds, tweets, & mentions.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				},
+				{
+					"name": "Delete User",
+					"item": [
+						{
+							"name": "Delete RandomUser",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n    \"username\": \"{{firstUser}}\",\n    \"password\": \"{{password}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@randomUser",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@randomUser"
+									]
+								},
+								"description": "\"Deletes\" a user with the given username. If no such user exists or the provided credentials do not match the user, an error should be sent in lieu of a response. If a user is successfully \"deleted\", the response should contain the user data prior to deletion.\n\n**IMPORTANT**: This action should not actually drop any records from the database! Instead, develop a way to keep track of \"deleted\" users so that if a user is re-activated, all of their tweets and information are restored.\n\n#### Request\n```\n{\n\t\"credentials\": {\n\t\t\"username\": \"string\",\n\t\t\"password\": \"string\"\n\t}\n}\n```\n\n#### Response\n```\n{ // User\n\t\"username\": \"string\",\n\t\"profile\": {\n\t\t\"firstName\"?: \"string\",\n\t\t\"lastName\"?: \"string\",\n\t\t\"email\": \"string\",\n\t\t\"phone\"?: \"string\"\n\t},\n\t\"joined\": timestamp\n}\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "Delete FirstUser",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('user')",
+											"",
+											"pm.test(\"Username is correct\", () => {",
+											"  pm.expect(sm.obj().username).to.eql(sm.env('firstUser'))",
+											"})",
+											"",
+											"pm.test(\"Joined has not been modified\", () => {",
+											"  sm.sameTime(sm.obj().joined, sm.env('firstUserJoined'))",
+											"})",
+											"",
+											"pm.test(\"Profile is correct\", () => {",
+											"  sm.profileMatches(sm.obj().profile, 1)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"username\": \"{{firstUser}}\",\n    \"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}"
+									]
+								},
+								"description": "\"Deletes\" a user with the given username. If no such user exists or the provided credentials do not match the user, an error should be sent in lieu of a response. If a user is successfully \"deleted\", the response should contain the user data prior to deletion.\n\n**IMPORTANT**: This action should not actually drop any records from the database! Instead, develop a way to keep track of \"deleted\" users so that if a user is re-activated, all of their tweets and information are restored.\n\n#### Request\n```\n{\n\t\"credentials\": {\n\t\t\"username\": \"string\",\n\t\t\"password\": \"string\"\n\t}\n}\n```\n\n#### Response\n```\n{ // User\n\t\"username\": \"string\",\n\t\"profile\": {\n\t\t\"firstName\"?: \"string\",\n\t\t\"lastName\"?: \"string\",\n\t\t\"email\": \"string\",\n\t\t\"phone\"?: \"string\"\n\t},\n\t\"joined\": timestamp\n}\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "Create FirstUser After Delete",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('user')",
+											"",
+											"pm.test(\"Username is correct\", () => {",
+											"  pm.expect(sm.obj().username).to.eql(sm.env('firstUser'))",
+											"})",
+											"",
+											"pm.test(\"Joined has not been modified\", () => {",
+											"  sm.sameTime(sm.obj().joined, sm.env('firstUserJoined'))",
+											"})",
+											"",
+											"pm.test(\"Profile is correct\", () => {",
+											"  sm.profileMatches(sm.obj().profile, 1)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n  \t\"username\": \"{{firstUser}}\",\n    \"password\": \"{{password}}\"\n  },\n  \"profile\": {\n    \"email\": \"{{firstUserEmail}}\",\n    \"firstName\": \"{{firstUserFirstName}}\",\n    \"lastName\": \"{{firstUserLastName}}\",\n    \"phone\": \"{{firstUserPhone}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users"
+									]
+								},
+								"description": "If a user tries to create a user without a username, an error code of some kind should be sent in leu of a response.\n\nExpected Status: An \"error\" status code. Somewhere in the 400s or 500s.\nNo Response Body expected. If the student adds more advanced error handling though, we should not penalize them."
+							},
+							"response": []
+						},
+						{
+							"name": "Create FirstUser After Delete Again",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n  \t\"username\": \"{{firstUser}}\",\n    \"password\": \"{{password}}\"\n  },\n  \"profile\": {\n    \"email\": \"{{firstUserEmail}}\",\n    \"firstName\": \"{{firstUserFirstName}}\",\n    \"lastName\": \"{{firstUserLastName}}\",\n    \"phone\": \"{{firstUserPhone}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/users",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users"
+									]
+								},
+								"description": "If a user tries to create a user without a username, an error code of some kind should be sent in leu of a response.\n\nExpected Status: An \"error\" status code. Somewhere in the 400s or 500s.\nNo Response Body expected. If the student adds more advanced error handling though, we should not penalize them."
+							},
+							"response": []
+						}
+					],
+					"description": "Tests for deleting users.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				}
+			],
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "Tweet",
+			"item": [
+				{
+					"name": "Create New Tweets",
+					"item": [
+						{
+							"name": "Get All Tags",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('hashtags')",
+											"",
+											"pm.test(\"Returns an empty array\", () => {",
+											"  pm.expect(sm.arr().length).to.eql(0)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tags",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tags"
+									]
+								},
+								"description": "Retrieves all hashtags tracked by the database.\n\nResponse:\n[\n  {\n    \"firstUsed\": {firstUsedDate},\n    \"label\": \"{label}\",\n    \"lastUsed\": {lastUsedDate}\n  }\n]"
+							},
+							"response": []
+						},
+						{
+							"name": "FirstUser Post Tweet Fail (No Content)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"credentials\": {\n    \"username\": \"{{firstUser}}\",\n    \"password\": \"{{password}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/tweets",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets"
+									]
+								},
+								"description": "Attempts to create a tweet with no content. Should return an error status with no content.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "FirstUser Post Tweet Fail (No Credentials)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"content\": \"{{firstUserTweet}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/tweets",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets"
+									]
+								},
+								"description": "Attempts to create a tweet with no credentials. Should return an error status with no content.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "FirstUser Post Tweet Fail (No Password)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"content\": \"{{firstUserTweet}}\",\n  \"credentials\": {\n    \"username\": \"{{firstUser}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/tweets",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets"
+									]
+								},
+								"description": "Attempts to create a tweet with no password in the credentials. Should return an error status with no content.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "FirstUser Post Tweet Fail (No Username)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"content\": \"{{firstUserTweet}}\",\n  \"credentials\": {\n    \"password\": \"{{password}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/tweets",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets"
+									]
+								},
+								"description": "Attempts to create a tweet with no username in the credentials. Should return an error status with no content.\n\nExpected Status: error\nExpected Body: none"
+							},
+							"response": []
+						},
+						{
+							"name": "FirstUser Post Tweet",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweet')",
+											"",
+											"pm.test(\"Tweet has id\", () => {",
+											"  const id = sm.obj().id",
+											"  pm.expect(id).to.be.a('number')",
+											"  pm.environment.set('firstTweetId', id)",
+											"})",
+											"",
+											"pm.test(\"Author is correct\", () => {",
+											"  const a = sm.obj().author",
+											"  pm.expect(a.username).to.eql(sm.env('firstUser'))",
+											"  sm.sameTime(a.joined, sm.env('firstUserJoined'))",
+											"  sm.profileMatches(a.profile, 1)",
+											"})",
+											"",
+											"pm.test(\"Tweet has date posted\", () => {",
+											"  pm.expect(sm.obj().posted).to.exist",
+											"})",
+											"",
+											"pm.test(\"Tweet content is correct\", () => {",
+											"  pm.expect(sm.obj().content).to.eql(sm.tweetText(1))",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"content\": \"{{firstUserTweet}}\",\n  \"credentials\": {\n    \"username\": \"{{firstUser}}\",\n    \"password\": \"{{password}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/tweets",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets"
+									]
+								},
+								"description": "Creates a new simple tweet, with the author set to the user indentified by the credentials in the request body. If the given credentials do not match an active user in the database, an error should be sent in lieu of a resopnse.\n\nThe response should contain the newly-created tweet.\n\nBecause this always creates a simple tweet, it must have a content property and may not have inReplyTo or repostOf properties.\n\nIMPORTANT: when a tweet with content is created, the server must process the tweet's content for @{username} mentions and #{hashtag} tags. There is no way to create hashtags or create mentions from the API, so this must be handled automatically!\n\nRequest:\n{\n  \"content\": \"{content}\",\n  \"credentials\": {\n    \"username\": \"{username}\"\n    \"password\": \"{password}\"\n  }\n}\n\nResponse:\n{\n  \"id\": {id},\n  \"content\": \"{content}\",\n  \"posted\": {postedDate}\n  \"author\": {\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n      \"email\": \"{email}\",\n      \"firstName\": \"{firstname}\",\n      \"lastName\": \"{lastname}\",\n      \"phone\": \"{phoneNumber}\"\n    }\n  }\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Get FirstUser Feed",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweets')",
+											"",
+											"pm.test(\"Contains the firstUser's tweet\", () => {",
+											"  const tweets = sm.arr()",
+											"  const match = tweets.filter((x) => x.content === sm.tweetText(1) && x.author && x.author.username === sm.env('firstUser'))",
+											"  pm.expect(match.length, \"the firstUser's tweet\").to.eql(1)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/feed",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"feed"
+									]
+								},
+								"description": "Retrieves all (non-deleted) tweets authored by the user with the given username, as well as all (non-deleted) tweets authored by users the given user is following. This includes simple tweets, reposts, and replies. The tweets should appear in reverse-chronological order. If no active user with that username exists (deleted or never created), an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Tweets\n\t{\n\t\t\"id\": integer,\n\t\t\"author\": {\n\t\t\t\"username\": \"string\",\n\t\t\t\"profile\": {\n\t\t\t\t\"firstName\"?: \"string\",\n\t\t\t\t\"lastName\"?: \"string\",\n\t\t\t\t\"email\": \"string\",\n\t\t\t\t\"phone\"?: \"string\"\n\t\t\t},\n\t\t\t\"joined\": timestamp\n\t\t},\n\t\t\"posted\": timestamp,\n\t\t\"content\"?: \"string\",\n\t\t\"inReplyTo\"?: {Tweet},\n\t\t\"repostOf\"?: {Tweet}\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "Get FirstUser Tweets",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweets')",
+											"",
+											"pm.test(\"Only contains the firstUser's tweet\", () => {",
+											"  const tweets = sm.arr()",
+											"  const match = tweets.filter((x) => x.content === sm.tweetText(1) && x.author && x.author.username === sm.env('firstUser'))",
+											"  pm.expect(match.length, \"the firstUser's tweet\").to.eql(1)",
+											"  pm.expect(tweets.length, 'number of tweets').to.eql(1)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/tweets",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"tweets"
+									]
+								},
+								"description": "Retrieves all (non-deleted) tweets authored by the user with the given username. This includes simple tweets, reposts, and replies. The tweets should appear in reverse-chronological order. If no active user with that username exists (deleted or never created), an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Tweets\n\t{\n\t\t\"id\": integer,\n\t\t\"author\": {\n\t\t\t\"username\": \"string\",\n\t\t\t\"profile\": {\n\t\t\t\t\"firstName\"?: \"string\",\n\t\t\t\t\"lastName\"?: \"string\",\n\t\t\t\t\"email\": \"string\",\n\t\t\t\t\"phone\"?: \"string\"\n\t\t\t},\n\t\t\t\"joined\": timestamp\n\t\t},\n\t\t\"posted\": timestamp,\n\t\t\"content\"?: \"string\",\n\t\t\"inReplyTo\"?: {Tweet},\n\t\t\"repostOf\"?: {Tweet}\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "Get FirstUser Mentions",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweets')",
+											"",
+											"pm.test(\"Returns an empty array\", () => {",
+											"  pm.expect(sm.arr().length).to.eql(0)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/mentions",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"mentions"
+									]
+								},
+								"description": "Retrieves all (non-deleted) tweets in which the user with the given username is mentioned. The tweets should appear in reverse-chronological order. If no active user with that username exists, an error should be sent in lieu of a response.\n\nA user is considered \"mentioned\" by a tweet if the tweet has content and the user's username appears in that content following a ```@```.\n\n#### Response\n```\n[ // Array of Tweets\n\t{\n\t\t\"id\": integer,\n\t\t\"author\": {\n\t\t\t\"username\": \"string\",\n\t\t\t\"profile\": {\n\t\t\t\t\"firstName\"?: \"string\",\n\t\t\t\t\"lastName\"?: \"string\",\n\t\t\t\t\"email\": \"string\",\n\t\t\t\t\"phone\"?: \"string\"\n\t\t\t},\n\t\t\t\"joined\": timestamp\n\t\t},\n\t\t\"posted\": timestamp,\n\t\t\"content\"?: \"string\",\n\t\t\"inReplyTo\"?: {Tweet},\n\t\t\"repostOf\"?: {Tweet}\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondUser Mentions",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweets')",
+											"",
+											"pm.test(\"Only contains the firstUser's tweet\", () => {",
+											"  const tweets = sm.arr()",
+											"  const match = tweets.filter((x) => x.content === sm.tweetText(1) && x.author && x.author.username === sm.env('firstUser'))",
+											"  pm.expect(match.length, \"the firstUser's tweet\").to.eql(1)",
+											"  pm.expect(tweets.length, 'number of tweets').to.eql(1)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}/mentions",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}",
+										"mentions"
+									]
+								},
+								"description": "Retrieves all (non-deleted) tweets in which the user with the given username is mentioned. The tweets should appear in reverse-chronological order. If no active user with that username exists, an error should be sent in lieu of a response.\n\nA user is considered \"mentioned\" by a tweet if the tweet has content and the user's username appears in that content following a ```@```.\n\n#### Response\n```\n[ // Array of Tweets\n\t{\n\t\t\"id\": integer,\n\t\t\"author\": {\n\t\t\t\"username\": \"string\",\n\t\t\t\"profile\": {\n\t\t\t\t\"firstName\"?: \"string\",\n\t\t\t\t\"lastName\"?: \"string\",\n\t\t\t\t\"email\": \"string\",\n\t\t\t\t\"phone\"?: \"string\"\n\t\t\t},\n\t\t\t\"joined\": timestamp\n\t\t},\n\t\t\"posted\": timestamp,\n\t\t\"content\"?: \"string\",\n\t\t\"inReplyTo\"?: {Tweet},\n\t\t\"repostOf\"?: {Tweet}\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "SecondUser Post Tweet",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweet')",
+											"",
+											"pm.test(\"Tweet has id\", () => {",
+											"  const id = sm.obj().id",
+											"  pm.expect(id).to.be.a('number')",
+											"  pm.environment.set('secondTweetId', id)",
+											"})",
+											"",
+											"pm.test(\"Author is correct\", () => {",
+											"  const a = sm.obj().author",
+											"  pm.expect(a.username).to.eql(sm.env('secondUser'))",
+											"  sm.sameTime(a.joined, sm.env('secondUserJoined'))",
+											"  sm.profileMatches(a.profile, 2)",
+											"})",
+											"",
+											"pm.test(\"Tweet has date posted\", () => {",
+											"  pm.expect(sm.obj().posted).to.exist",
+											"})",
+											"",
+											"pm.test(\"Tweet content is correct\", () => {",
+											"  pm.expect(sm.obj().content).to.eql(sm.tweetText(2))",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"content\": \"{{secondUserTweet}}\",\n  \"credentials\": {\n    \"username\": \"{{secondUser}}\",\n    \"password\": \"{{password}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/tweets",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets"
+									]
+								},
+								"description": "Creates a new simple tweet, with the author set to the user indentified by the credentials in the request body. If the given credentials do not match an active user in the database, an error should be sent in lieu of a resopnse.\n\nThe response should contain the newly-created tweet.\n\nBecause this always creates a simple tweet, it must have a content property and may not have inReplyTo or repostOf properties.\n\nIMPORTANT: when a tweet with content is created, the server must process the tweet's content for @{username} mentions and #{hashtag} tags. There is no way to create hashtags or create mentions from the API, so this must be handled automatically!\n\nRequest:\n{\n  \"content\": \"{content}\",\n  \"credentials\": {\n    \"username\": \"{username}\"\n    \"password\": \"{password}\"\n  }\n}\n\nResponse:\n{\n  \"id\": {id},\n  \"content\": \"{content}\",\n  \"posted\": {postedDate}\n  \"author\": {\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n      \"email\": \"{email}\",\n      \"firstName\": \"{firstname}\",\n      \"lastName\": \"{lastname}\",\n      \"phone\": \"{phoneNumber}\"\n    }\n  }\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondUser Feed",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweets')",
+											"",
+											"pm.test(\"Contains the firstUser's tweet\", () => {",
+											"  const tweets = sm.arr()",
+											"  const match = tweets.filter((x) => x.content === sm.tweetText(1) && x.author && x.author.username === sm.env('firstUser'))",
+											"  pm.expect(match.length, \"the firstUser's tweet\").to.eql(1)",
+											"})",
+											"",
+											"pm.test(\"Contains the secondUser's tweet\", () => {",
+											"  const tweets = sm.arr()",
+											"  const match = tweets.filter((x) => x.content === sm.tweetText(2) && x.author && x.author.username === sm.env('secondUser'))",
+											"  pm.expect(match.length, \"the secondUser's tweet\").to.eql(1)",
+											"})",
+											"",
+											"pm.test(\"Newest tweet comes first\", () => {",
+											"  const tweets = sm.arr()",
+											"  const ids = tweets.map((x) => x.id)",
+											"  const second = ids.indexOf(Number(sm.env('secondTweetId')))",
+											"  const first = ids.indexOf(Number(sm.env('firstTweetId')))",
+											"  pm.expect(second, \"secondUser's tweet is in the list\").to.be.at.least(0)",
+											"  pm.expect(first, \"firstUser's tweet is in the list\").to.be.at.least(0)",
+											"  pm.expect(second, \"the newer tweet (secondUser's) should come before the older one\").to.be.below(first)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}/feed",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}",
+										"feed"
+									]
+								},
+								"description": "Retrieves all (non-deleted) tweets authored by the user with the given username, as well as all (non-deleted) tweets authored by users the given user is following. This includes simple tweets, reposts, and replies. The tweets should appear in reverse-chronological order. If no active user with that username exists (deleted or never created), an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Tweets\n\t{\n\t\t\"id\": integer,\n\t\t\"author\": {\n\t\t\t\"username\": \"string\",\n\t\t\t\"profile\": {\n\t\t\t\t\"firstName\"?: \"string\",\n\t\t\t\t\"lastName\"?: \"string\",\n\t\t\t\t\"email\": \"string\",\n\t\t\t\t\"phone\"?: \"string\"\n\t\t\t},\n\t\t\t\"joined\": timestamp\n\t\t},\n\t\t\"posted\": timestamp,\n\t\t\"content\"?: \"string\",\n\t\t\"inReplyTo\"?: {Tweet},\n\t\t\"repostOf\"?: {Tweet}\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondUser Tweets",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweets')",
+											"",
+											"pm.test(\"Only contains the secondUser's tweet\", () => {",
+											"  const tweets = sm.arr()",
+											"  const match = tweets.filter((x) => x.content === sm.tweetText(2) && x.author && x.author.username === sm.env('secondUser'))",
+											"  pm.expect(match.length, \"the secondUser's tweet\").to.eql(1)",
+											"  pm.expect(tweets.length, 'number of tweets').to.eql(1)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{secondUser}}/tweets",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{secondUser}}",
+										"tweets"
+									]
+								},
+								"description": "Retrieves all (non-deleted) tweets authored by the user with the given username. This includes simple tweets, reposts, and replies. The tweets should appear in reverse-chronological order. If no active user with that username exists (deleted or never created), an error should be sent in lieu of a response.\n\n#### Response\n```\n[ // Array of Tweets\n\t{\n\t\t\"id\": integer,\n\t\t\"author\": {\n\t\t\t\"username\": \"string\",\n\t\t\t\"profile\": {\n\t\t\t\t\"firstName\"?: \"string\",\n\t\t\t\t\"lastName\"?: \"string\",\n\t\t\t\t\"email\": \"string\",\n\t\t\t\t\"phone\"?: \"string\"\n\t\t\t},\n\t\t\t\"joined\": timestamp\n\t\t},\n\t\t\"posted\": timestamp,\n\t\t\"content\"?: \"string\",\n\t\t\"inReplyTo\"?: {Tweet},\n\t\t\"repostOf\"?: {Tweet}\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						},
+						{
+							"name": "Get FirstUser Mentions",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweets')",
+											"",
+											"pm.test(\"Only contains the secondUser's tweet\", () => {",
+											"  const tweets = sm.arr()",
+											"  const match = tweets.filter((x) => x.content === sm.tweetText(2) && x.author && x.author.username === sm.env('secondUser'))",
+											"  pm.expect(match.length, \"the secondUser's tweet\").to.eql(1)",
+											"  pm.expect(tweets.length, 'number of tweets').to.eql(1)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/users/@{{firstUser}}/mentions",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"@{{firstUser}}",
+										"mentions"
+									]
+								},
+								"description": "Retrieves all (non-deleted) tweets in which the user with the given username is mentioned. The tweets should appear in reverse-chronological order. If no active user with that username exists, an error should be sent in lieu of a response.\n\nA user is considered \"mentioned\" by a tweet if the tweet has content and the user's username appears in that content following a ```@```.\n\n#### Response\n```\n[ // Array of Tweets\n\t{\n\t\t\"id\": integer,\n\t\t\"author\": {\n\t\t\t\"username\": \"string\",\n\t\t\t\"profile\": {\n\t\t\t\t\"firstName\"?: \"string\",\n\t\t\t\t\"lastName\"?: \"string\",\n\t\t\t\t\"email\": \"string\",\n\t\t\t\t\"phone\"?: \"string\"\n\t\t\t},\n\t\t\t\"joined\": timestamp\n\t\t},\n\t\t\"posted\": timestamp,\n\t\t\"content\"?: \"string\",\n\t\t\"inReplyTo\"?: {Tweet},\n\t\t\"repostOf\"?: {Tweet}\n\t}\n]\n```\n\n* Remember that question marks denote optional values."
+							},
+							"response": []
+						}
+					],
+					"description": "Tests for creating new tweets and validating tags are created as well.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				},
+				{
+					"name": "Tweet Tags and Mentions",
+					"item": [
+						{
+							"name": "Get RandomTweet Tags",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tweets/randomTweet/tags",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"randomTweet",
+										"tags"
+									]
+								},
+								"description": "Retrieves the tags associated with the tweet with the given id. If that tweet is deleted or otherwise doesn't exist, an error should be sent in lieu of a resonse.\n\nIMPORTANT: Remember that tags and mentions must be parsed by the server!\n\nResponse:\n[\n  {\n    \"firstUsed\": {firstUsedDate},\n    \"label\": \"{label}\",\n    \"lastUsed\": {lastUsedDate}\n  }\n]"
+							},
+							"response": []
+						},
+						{
+							"name": "Get FirstTweet Tags",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('hashtags')",
+											"",
+											"pm.test(\"Contains only the first hashtag\", () => {",
+											"  pm.expect(sm.labels()).to.have.members([sm.env('firstTag')])",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tweets/{{firstTweetId}}/tags",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{firstTweetId}}",
+										"tags"
+									]
+								},
+								"description": "Retrieves the tags associated with the tweet with the given id. If that tweet is deleted or otherwise doesn't exist, an error should be sent in lieu of a resonse.\n\nIMPORTANT: Remember that tags and mentions must be parsed by the server!\n\nResponse:\n[\n  {\n    \"firstUsed\": {firstUsedDate},\n    \"label\": \"{label}\",\n    \"lastUsed\": {lastUsedDate}\n  }\n]"
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondTweet Tags",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('hashtags')",
+											"",
+											"pm.test(\"Contains only the second hashtag\", () => {",
+											"  pm.expect(sm.labels()).to.have.members([sm.env('secondTag')])",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tweets/{{secondTweetId}}/tags",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{secondTweetId}}",
+										"tags"
+									]
+								},
+								"description": "Retrieves the tags associated with the tweet with the given id. If that tweet is deleted or otherwise doesn't exist, an error should be sent in lieu of a resonse.\n\nIMPORTANT: Remember that tags and mentions must be parsed by the server!\n\nResponse:\n[\n  {\n    \"firstUsed\": {firstUsedDate},\n    \"label\": \"{label}\",\n    \"lastUsed\": {lastUsedDate}\n  }\n]"
+							},
+							"response": []
+						},
+						{
+							"name": "Get FirstTweet Mentions",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('users')",
+											"",
+											"pm.test(\"Contains only the secondUser\", () => {",
+											"  pm.expect(sm.usernames()).to.have.members([sm.env('secondUser')])",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tweets/{{firstTweetId}}/mentions",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{firstTweetId}}",
+										"mentions"
+									]
+								},
+								"description": "Retrieves the users mentioned in the tweet with the given id. If that tweet is deleted or otherwise doesn't exist, an error should be sent in lieu of a response.\n\nDeleted users should be excluded from the response.\n\nIMPORTANT: Remember that tags and mentions must be parsed by the server!\n\nResponse:\n[\n  {\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n        \"firstName\": \"{firstName}\",\n        \"lastName\": \"{lastName}\",\n        \"email\": \"{email}\",\n        \"phone\": \"{phoneNumber}\"\n    }\n  }\n]"
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondTweet Mentions",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('users')",
+											"",
+											"pm.test(\"Contains only the firstUser\", () => {",
+											"  pm.expect(sm.usernames()).to.have.members([sm.env('firstUser')])",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tweets/{{secondTweetId}}/mentions",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{secondTweetId}}",
+										"mentions"
+									]
+								},
+								"description": "Retrieves the users mentioned in the tweet with the given id. If that tweet is deleted or otherwise doesn't exist, an error should be sent in lieu of a response.\n\nDeleted users should be excluded from the response.\n\nIMPORTANT: Remember that tags and mentions must be parsed by the server!\n\nResponse:\n[\n  {\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n        \"firstName\": \"{firstName}\",\n        \"lastName\": \"{lastName}\",\n        \"email\": \"{email}\",\n        \"phone\": \"{phoneNumber}\"\n    }\n  }\n]"
+							},
+							"response": []
+						}
+					],
+					"description": "Tests for retrieving tags and mentions from tweets.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				},
+				{
+					"name": "Get Tweets",
+					"item": [
+						{
+							"name": "Get All Tweets",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweets')",
+											"",
+											"pm.test(\"Contains the firstUser's tweet\", () => {",
+											"  const tweets = sm.arr()",
+											"  const match = tweets.filter((x) => x.content === sm.tweetText(1) && x.author && x.author.username === sm.env('firstUser'))",
+											"  pm.expect(match.length, \"the firstUser's tweet\").to.eql(1)",
+											"})",
+											"",
+											"pm.test(\"Contains the secondUser's tweet\", () => {",
+											"  const tweets = sm.arr()",
+											"  const match = tweets.filter((x) => x.content === sm.tweetText(2) && x.author && x.author.username === sm.env('secondUser'))",
+											"  pm.expect(match.length, \"the secondUser's tweet\").to.eql(1)",
+											"})",
+											"",
+											"pm.test(\"Newest tweet comes first\", () => {",
+											"  const tweets = sm.arr()",
+											"  const ids = tweets.map((x) => x.id)",
+											"  const second = ids.indexOf(Number(sm.env('secondTweetId')))",
+											"  const first = ids.indexOf(Number(sm.env('firstTweetId')))",
+											"  pm.expect(second, \"secondUser's tweet is in the list\").to.be.at.least(0)",
+											"  pm.expect(first, \"firstUser's tweet is in the list\").to.be.at.least(0)",
+											"  pm.expect(second, \"the newer tweet (secondUser's) should come before the older one\").to.be.below(first)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tweets",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets"
+									]
+								},
+								"description": "Retrieves all (non-deleted) tweets. The tweets should appear in reverse-chronological order.\n\nResponse:\n[\n  {\n    \"id\": {id},\n    \"content\": \"{content}\",\n    \"posted\": {postedDate}\n    \"author\": {\n      \"username\": \"{username}\",\n      \"joined\": {joinedDate},\n      \"profile\": {\n        \"email\": \"{email}\",\n        \"firstName\": \"{firstname}\",\n        \"lastName\": \"{lastname}\",\n        \"phone\": \"{phoneNumber}\"\n      }\n    }\n  }\n]"
+							},
+							"response": []
+						},
+						{
+							"name": "Get FirstTweet",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweet')",
+											"",
+											"pm.test(\"Author should be the firstUser\", () => {",
+											"  pm.expect(sm.obj().author.username).to.eql(sm.env('firstUser'))",
+											"})",
+											"",
+											"pm.test(\"Content should be the firstTweet\", () => {",
+											"  pm.expect(sm.obj().content).to.eql(sm.tweetText(1))",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tweets/{{firstTweetId}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{firstTweetId}}"
+									]
+								},
+								"description": "Retrieves a tweet with a given id. If no such tweet exists, or the given tweet is deleted, an error should be sent in lieu of a response.\n\nResponse:\n{\n  \"id\": {id},\n  \"content\": \"{content}\",\n  \"posted\": {postedDate}\n  \"author\": {\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n      \"email\": \"{email}\",\n      \"firstName\": \"{firstname}\",\n      \"lastName\": \"{lastname}\",\n      \"phone\": \"{phoneNumber}\"\n    }\n  }\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondTweet",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweet')",
+											"",
+											"pm.test(\"Author should be the secondUser\", () => {",
+											"  pm.expect(sm.obj().author.username).to.eql(sm.env('secondUser'))",
+											"})",
+											"",
+											"pm.test(\"Content should be the secondTweet\", () => {",
+											"  pm.expect(sm.obj().content).to.eql(sm.tweetText(2))",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tweets/{{secondTweetId}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{secondTweetId}}"
+									]
+								},
+								"description": "Retrieves a tweet with a given id. If no such tweet exists, or the given tweet is deleted, an error should be sent in lieu of a response.\n\nResponse:\n{\n  \"id\": {id},\n  \"content\": \"{content}\",\n  \"posted\": {postedDate}\n  \"author\": {\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n      \"email\": \"{email}\",\n      \"firstName\": \"{firstname}\",\n      \"lastName\": \"{lastname}\",\n      \"phone\": \"{phoneNumber}\"\n    }\n  }\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Get FirstTag",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweets')",
+											"",
+											"pm.test(\"Only contains the firstUser's tweet\", () => {",
+											"  const tweets = sm.arr()",
+											"  const match = tweets.filter((x) => x.content === sm.tweetText(1) && x.author && x.author.username === sm.env('firstUser'))",
+											"  pm.expect(match.length, \"the firstUser's tweet\").to.eql(1)",
+											"  pm.expect(tweets.length, 'number of tweets').to.eql(1)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tags/{{firstTag}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tags",
+										"{{firstTag}}"
+									]
+								},
+								"description": "Retrieves all (non-deleted) tweets tagged with the given hashtag label. The tweets should appear in reverse-chronological order. If no hashtag with the given label exists, an error should be sent in lieu of a response.\n\nA tweet is considered \"tagged\" by a hashtag if the tweet has content and the hashtag's label appears in that content following a #.\n\nResponse:\n[\n  {\n    \"id\": {id},\n    \"content\": \"{content}\",\n    \"posted\": {postedDate}\n    \"author\": {\n      \"username\": \"{username}\",\n      \"joined\": {joinedDate},\n      \"profile\": {\n        \"email\": \"{email}\",\n        \"firstName\": \"{firstname}\",\n        \"lastName\": \"{lastname}\",\n        \"phone\": \"{phoneNumber}\"\n      }\n    }\n  }\n]"
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondTag",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweets')",
+											"",
+											"pm.test(\"Only contains the secondUser's tweet\", () => {",
+											"  const tweets = sm.arr()",
+											"  const match = tweets.filter((x) => x.content === sm.tweetText(2) && x.author && x.author.username === sm.env('secondUser'))",
+											"  pm.expect(match.length, \"the secondUser's tweet\").to.eql(1)",
+											"  pm.expect(tweets.length, 'number of tweets').to.eql(1)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tags/{{secondTag}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tags",
+										"{{secondTag}}"
+									]
+								},
+								"description": "Retrieves all (non-deleted) tweets tagged with the given hashtag label. The tweets should appear in reverse-chronological order. If no hashtag with the given label exists, an error should be sent in lieu of a response.\n\nA tweet is considered \"tagged\" by a hashtag if the tweet has content and the hashtag's label appears in that content following a #.\n\nResponse:\n[\n  {\n    \"id\": {id},\n    \"content\": \"{content}\",\n    \"posted\": {postedDate}\n    \"author\": {\n      \"username\": \"{username}\",\n      \"joined\": {joinedDate},\n      \"profile\": {\n        \"email\": \"{email}\",\n        \"firstName\": \"{firstname}\",\n        \"lastName\": \"{lastname}\",\n        \"phone\": \"{phoneNumber}\"\n      }\n    }\n  }\n]"
+							},
+							"response": []
+						}
+					],
+					"description": "Tests for retrieving tweets.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				},
+				{
+					"name": "Liking Tweets",
+					"item": [
+						{
+							"name": "FirstUser Like SecondUserTweet",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"{{firstUser}}\",\n  \"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/tweets/{{secondTweetId}}/like",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{secondTweetId}}",
+										"like"
+									]
+								},
+								"description": "Creates a \"like\" relationship between the tweet with the given id and the user whose credentials are provided in the request body. If the tweet is deleted or otherwise doesn't exist, or if the given credentials do not match an active user in the database, an error should be sent. Following successful completion of the operation, no response body is sent.\n\nRequest:\n{\n\t\"username\": {{username}},\n\t\"password\": {{password}}\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "FirstUser Like SecondUserTweet Again",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"{{firstUser}}\",\n  \"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/tweets/{{secondTweetId}}/like",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{secondTweetId}}",
+										"like"
+									]
+								},
+								"description": "Creates a \"like\" relationship between the tweet with the given id and the user whose credentials are provided in the request body. If the tweet is deleted or otherwise doesn't exist, or if the given credentials do not match an active user in the database, an error should be sent. Following successful completion of the operation, no response body is sent.\n\nRequest:\n{\n  \"username\": {{username}},\n  \"password\": {{password}}\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondTweet Likes",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('users')",
+											"",
+											"pm.test(\"Contains only the firstUser\", () => {",
+											"  pm.expect(sm.usernames()).to.have.members([sm.env('firstUser')])",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tweets/{{secondTweetId}}/likes",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{secondTweetId}}",
+										"likes"
+									]
+								},
+								"description": "Retrieves the active users who have liked the tweet with the given id. If that tweet is deleted or otherwise doesn't exist, an error should be sent in lieu of a response.\n\nDeleted users should be excluded from the response.\n\nResponse:\n[\n  {\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n      \"firstName\": \"{firstName}\",\n      \"lastName\": \"{lastName}\",\n      \"email\": \"{email}\",\n      \"phone\": \"{phoneNumber}\"\n    }\n  }\n]"
+							},
+							"response": []
+						}
+					],
+					"description": "Tests for liking tweets and retrieving users who like tweets.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				},
+				{
+					"name": "Tweet Replies",
+					"item": [
+						{
+							"name": "FirstUser Reply To SecondUserTweet",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweet')",
+											"",
+											"pm.test(\"Tweet has id\", () => {",
+											"  const id = sm.obj().id",
+											"  pm.expect(id).to.be.a('number')",
+											"  pm.environment.set('firstUserReplyId', id)",
+											"})",
+											"",
+											"pm.test(\"Author is correct\", () => {",
+											"  const a = sm.obj().author",
+											"  pm.expect(a.username).to.eql(sm.env('firstUser'))",
+											"  sm.sameTime(a.joined, sm.env('firstUserJoined'))",
+											"  sm.profileMatches(a.profile, 1)",
+											"})",
+											"",
+											"pm.test(\"Tweet has date posted\", () => {",
+											"  pm.expect(sm.obj().posted).to.exist",
+											"})",
+											"",
+											"pm.test(\"Tweet content is correct\", () => {",
+											"  pm.expect(sm.obj().content).to.eql(sm.env('firstUserReply'))",
+											"})",
+											"",
+											"pm.test(\"Reply is linked to the tweet it answers\", () => {",
+											"  const r = sm.obj().inReplyTo",
+											"  pm.expect(r, 'inReplyTo').to.be.an('object')",
+											"  pm.expect(r.id).to.eql(Number(sm.env('secondTweetId')))",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"content\": \"{{firstUserReply}}\",\n  \"credentials\": {\n    \"username\": \"{{firstUser}}\",\n    \"password\": \"{{password}}\"\n  }\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/tweets/{{secondTweetId}}/reply",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{secondTweetId}}",
+										"reply"
+									]
+								},
+								"description": "Creates a reply tweet to the tweet with the given id. The author of the newly-created tweet should match the credentials provided by the request body. If the given tweet is deleted or otherwise doesn't exist, or if the given credentials do not match an active user in the database, an error should be sent in lieu of a response.\n\nBecause this creates a reply tweet, content is not optional. Additionally, notice that the inReplyTo property is not provided by the request. The server must create that relationship.\n\nThe response should contain the newly-created tweet.\n\nIMPORTANT: when a tweet with content is created, the server must process the tweet's content for @{username} mentions and #{hashtag} tags. There is no way to create hashtags or create mentions from the API, so this must be handled automatically!\n\nRequest:\n{\n\t\"content\": \"{content}\",\n\t\"credentials\": {\n\t\t\"username\": \"{username}\",\n\t\t\"password\": \"{password}\"\n\t}\n}\n\nResponse:\n{\n  \"id\": {id},\n  \"content\": \"{content}\",\n  \"posted\": {postedDate}\n  \"author\": {\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n      \"email\": \"{email}\",\n      \"firstName\": \"{firstname}\",\n      \"lastName\": \"{lastname}\",\n      \"phone\": \"{phoneNumber}\"\n    }\n  }\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondTweet Replies",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweets')",
+											"",
+											"pm.test(\"Contains only the firstUser's reply\", () => {",
+											"  const tweets = sm.arr()",
+											"  pm.expect(tweets.length, 'number of replies').to.eql(1)",
+											"  pm.expect(tweets[0].author.username).to.eql(sm.env('firstUser'))",
+											"  pm.expect(tweets[0].content).to.eql(sm.env('firstUserReply'))",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tweets/{{secondTweetId}}/replies",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{secondTweetId}}",
+										"replies"
+									]
+								},
+								"description": "Retrieves the direct replies to the tweet with the given id. if that tweet is deleted or otherwise doesn't exist, an error should be sent in lieu of a response.\n\nDeleted replies to the tweet should be excluded from the resonse.\n\nResponse:\n[\n  {\n    \"id\": {id},\n    \"content\": \"{context}\",\n    \"posted\": {postedDate}\n    \"author\": {\n      \"username\": \"{username}\",\n      \"joined\": {joinedDate},\n      \"profile\": {\n        \"email\": \"{email}\",\n        \"firstName\": \"{firstname}\",\n        \"lastName\": \"{lastname}\",\n        \"phone\": \"{phoneNumber}\"\n      }\n    },\n  }\n]"
+							},
+							"response": []
+						}
+					],
+					"description": "Tests for replying to tweets and getting replies to tweets.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				},
+				{
+					"name": "Repost Tweets",
+					"item": [
+						{
+							"name": "FirstUser Retweet SecondUserTweet",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweet')",
+											"",
+											"pm.test(\"Author is the firstUser\", () => {",
+											"  pm.expect(sm.obj().author.username).to.eql(sm.env('firstUser'))",
+											"})",
+											"",
+											"pm.test(\"Repost is linked to the secondUser's tweet\", () => {",
+											"  const r = sm.obj().repostOf",
+											"  pm.expect(r, 'repostOf').to.be.an('object')",
+											"  pm.expect(r.id).to.eql(Number(sm.env('secondTweetId')))",
+											"})",
+											"",
+											"pm.test(\"Repost has no content of its own\", () => {",
+											"  pm.expect(sm.obj().repostOf, 'repostOf').to.be.an('object')",
+											"  pm.expect(sm.obj().content == null, 'content should be null or missing').to.be.true",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"{{firstUser}}\",\n  \"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/tweets/{{secondTweetId}}/repost",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{secondTweetId}}",
+										"repost"
+									]
+								},
+								"description": "Creates a repost of the tweet with the given id. The author of the repost should match the credentials provided in the request body. If the given tweet is deleted or otherwise doesn't exist, or the given credentials do not match an active user in the database, an error should be sent in lieu of a response.\n\nBecause this creates a repost tweet, content is not allowed. Additionally, notice that the repostOf property is not provided by the request. The server must create that relationship.\n\nThe response should contain the newly-created tweet.\n\nRequest:\n{\n\t\"username\": \"{username}\",\n\t\"password\": \"{password}\"\n}\n\nResponse:\n{\n  \"id\": {id},\n  \"content\": \"{content}\",\n  \"posted\": {postedDate}\n  \"author\": {\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n      \"email\": \"{email}\",\n      \"firstName\": \"{firstname}\",\n      \"lastName\": \"{lastname}\",\n      \"phone\": \"{phoneNumber}\"\n    }\n  }\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondTweet Reposts",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweets')",
+											"",
+											"pm.test(\"Contains only the firstUser's repost\", () => {",
+											"  const tweets = sm.arr()",
+											"  pm.expect(tweets.length, 'number of reposts').to.eql(1)",
+											"  pm.expect(tweets[0].author.username).to.eql(sm.env('firstUser'))",
+											"  pm.expect(tweets[0].repostOf.id).to.eql(Number(sm.env('secondTweetId')))",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tweets/{{secondTweetId}}/reposts",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{secondTweetId}}",
+										"reposts"
+									]
+								},
+								"description": "Retrieves the direct reposts of the tweet with the given id. If that tweet is deleted or otherwise doesn't exist, an error should be sent in lieu of a response.\n\nDeleted reposts of the tweet should be excluded from the response.\n\nResponse:\n[\n  {\n    \"id\": {id},\n    \"content\": \"{context}\",\n    \"posted\": {postedDate}\n    \"author\": {\n      \"username\": \"{username}\",\n      \"joined\": {joinedDate},\n      \"profile\": {\n        \"email\": \"{email}\",\n        \"firstName\": \"{firstname}\",\n        \"lastName\": \"{lastname}\",\n        \"phone\": \"{phoneNumber}\"\n      }\n    },\n  }\n]"
+							},
+							"response": []
+						}
+					],
+					"description": "Tests for reposting and getting resposts of tweets.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				},
+				{
+					"name": "Tweet Context",
+					"item": [
+						{
+							"name": "Get FirstUserReply Context",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('context')",
+											"",
+											"pm.test(\"Target is the reply\", () => {",
+											"  const target = sm.obj().target",
+											"  pm.expect(target.id).to.eql(Number(sm.env('firstUserReplyId')))",
+											"  pm.expect(target.author.username).to.eql(sm.env('firstUser'))",
+											"  pm.expect(target.content).to.eql(sm.env('firstUserReply'))",
+											"  pm.expect(target.posted).to.exist",
+											"})",
+											"",
+											"pm.test(\"Before is correct\", () => {",
+											"  const before = sm.obj().before",
+											"  pm.expect(before).to.be.an('array')",
+											"  pm.expect(before.length).to.eql(1)",
+											"  pm.expect(before[0].author.username).to.eql(sm.env('secondUser'))",
+											"  pm.expect(before[0].content).to.eql(sm.tweetText(2))",
+											"})",
+											"",
+											"pm.test(\"After is correct\", () => {",
+											"  const after = sm.obj().after",
+											"  pm.expect(after).to.be.an('array')",
+											"  pm.expect(after.length).to.eql(0)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tweets/{{firstUserReplyId}}/context",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{firstUserReplyId}}",
+										"context"
+									]
+								},
+								"description": "Retrieves the context of the tweet with the given id. If that tweet is deleted or otherwise doesn't exist, an error should be sent in lieu of a response.\n\nIMPORTANT: While deleted tweets should not be included in the before and after properties of the result, transitive replies should. What that means is that if a reply to the target of the context is deleted, but there's another reply to the deleted reply, the deleted reply should be excluded but the other reply should remain.\n\nResponse:\n{\n  \"after\": [{\n      \"id\": {id},\n      \"content\": \"{context}\",\n      \"posted\": {postedDate}\n      \"author\": {\n        \"username\": \"{username}\",\n        \"joined\": {joinedDate},\n        \"profile\": {\n          \"email\": \"{email}\",\n          \"firstName\": \"{firstname}\",\n          \"lastName\": \"{lastname}\",\n          \"phone\": \"{phoneNumber}\"\n        }\n      },\n    }\n  ],\n  \"before\": [\n    {\n      \"id\": {id},\n      \"content\": \"{context}\",\n      \"posted\": {postedDate}\n      \"author\": {\n        \"username\": \"{username}\",\n        \"joined\": {joinedDate},\n        \"profile\": {\n          \"email\": \"{email}\",\n          \"firstName\": \"{firstname}\",\n          \"lastName\": \"{lastname}\",\n          \"phone\": \"{phoneNumber}\"\n        }\n      },\n    }\n  ],\n  \"target\": {\n      \"id\": {id},\n      \"content\": \"{context}\",\n      \"posted\": {postedDate}\n      \"author\": {\n        \"username\": \"{username}\",\n        \"joined\": {joinedDate},\n        \"profile\": {\n          \"email\": \"{email}\",\n          \"firstName\": \"{firstname}\",\n          \"lastName\": \"{lastname}\",\n          \"phone\": \"{phoneNumber}\"\n        }\n      },\n    }\n}\n"
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondTweet Context",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('context')",
+											"",
+											"pm.test(\"Target is the secondUser's tweet\", () => {",
+											"  const target = sm.obj().target",
+											"  pm.expect(target.id).to.eql(Number(sm.env('secondTweetId')))",
+											"  pm.expect(target.author.username).to.eql(sm.env('secondUser'))",
+											"  sm.sameTime(target.author.joined, sm.env('secondUserJoined'))",
+											"  sm.profileMatches(target.author.profile, 2)",
+											"  pm.expect(target.content).to.eql(sm.tweetText(2))",
+											"  pm.expect(target.posted).to.exist",
+											"})",
+											"",
+											"pm.test(\"Before is correct\", () => {",
+											"  const before = sm.obj().before",
+											"  pm.expect(before).to.be.an('array')",
+											"  pm.expect(before.length).to.eql(0)",
+											"})",
+											"",
+											"pm.test(\"After is correct\", () => {",
+											"  const after = sm.obj().after",
+											"  pm.expect(after).to.be.an('array')",
+											"  pm.expect(after.length).to.eql(1)",
+											"  pm.expect(after[0].author.username).to.eql(sm.env('firstUser'))",
+											"  pm.expect(after[0].content).to.eql(sm.env('firstUserReply'))",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tweets/{{secondTweetId}}/context",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{secondTweetId}}",
+										"context"
+									]
+								},
+								"description": "Retrieves the context of the tweet with the given id. If that tweet is deleted or otherwise doesn't exist, an error should be sent in lieu of a response.\n\nIMPORTANT: While deleted tweets should not be included in the before and after properties of the result, transitive replies should. What that means is that if a reply to the target of the context is deleted, but there's another reply to the deleted reply, the deleted reply should be excluded but the other reply should remain.\n\nResponse:\n{\n  \"after\": [{\n      \"id\": {id},\n      \"content\": \"{context}\",\n      \"posted\": {postedDate}\n      \"author\": {\n        \"username\": \"{username}\",\n        \"joined\": {joinedDate},\n        \"profile\": {\n          \"email\": \"{email}\",\n          \"firstName\": \"{firstname}\",\n          \"lastName\": \"{lastname}\",\n          \"phone\": \"{phoneNumber}\"\n        }\n      },\n    }\n  ],\n  \"before\": [\n    {\n      \"id\": {id},\n      \"content\": \"{context}\",\n      \"posted\": {postedDate}\n      \"author\": {\n        \"username\": \"{username}\",\n        \"joined\": {joinedDate},\n        \"profile\": {\n          \"email\": \"{email}\",\n          \"firstName\": \"{firstname}\",\n          \"lastName\": \"{lastname}\",\n          \"phone\": \"{phoneNumber}\"\n        }\n      },\n    }\n  ],\n  \"target\": {\n      \"id\": {id},\n      \"content\": \"{context}\",\n      \"posted\": {postedDate}\n      \"author\": {\n        \"username\": \"{username}\",\n        \"joined\": {joinedDate},\n        \"profile\": {\n          \"email\": \"{email}\",\n          \"firstName\": \"{firstname}\",\n          \"lastName\": \"{lastname}\",\n          \"phone\": \"{phoneNumber}\"\n        }\n      },\n    }\n}\n"
+							},
+							"response": []
+						}
+					],
+					"description": "Tests for the context endpoint of tweets.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				},
+				{
+					"name": "Delete Tweet",
+					"item": [
+						{
+							"name": "Delete RandomTweet",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n\t\"username\": \"{{firstUser}}\",\n\t\"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/tweets/randomTweet",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"randomTweet"
+									]
+								},
+								"description": "\"Deletes\" the tweet with the given id. If no such tweet exists or the provided credentials do not match author of the tweet, an error should be sent in lieu of a response. If a tweet is successfully \"deleted\", the response should contain the tweet data prior to deletion.\n\nIMPORTANT: This action should not actually drop any records from the database! Instead, develop a way to keep track of \"deleted\" tweets so that even if a tweet is deleted, data with relationships to it (like replies and reposts) are still intact.\n\nRequest:\n{\n  \"username\": \"{username}\",\n  \"password\": \"{password}\"\n}\n\nResponse:\n{\n  \"id\": {id},\n  \"content\": \"{content}\",\n  \"posted\": {postedDate}\n  \"author\": {\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n      \"email\": \"{email}\",\n      \"firstName\": \"{firstname}\",\n      \"lastName\": \"{lastname}\",\n      \"phone\": \"{phoneNumber}\"\n    }\n  }\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Delete FirstTweet",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweet')",
+											"",
+											"pm.test(\"Author should be the firstUser\", () => {",
+											"  pm.expect(sm.obj().author.username).to.eql(sm.env('firstUser'))",
+											"})",
+											"",
+											"pm.test(\"Content should be the firstTweet\", () => {",
+											"  pm.expect(sm.obj().content).to.eql(sm.tweetText(1))",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n\t\"username\": \"{{firstUser}}\",\n\t\"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/tweets/{{firstTweetId}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{firstTweetId}}"
+									]
+								},
+								"description": "\"Deletes\" the tweet with the given id. If no such tweet exists or the provided credentials do not match author of the tweet, an error should be sent in lieu of a response. If a tweet is successfully \"deleted\", the response should contain the tweet data prior to deletion.\n\nIMPORTANT: This action should not actually drop any records from the database! Instead, develop a way to keep track of \"deleted\" tweets so that even if a tweet is deleted, data with relationships to it (like replies and reposts) are still intact.\n\nRequest:\n{\n  \"username\": \"{username}\",\n  \"password\": \"{password}\"\n}\n\nResponse:\n{\n  \"id\": {id},\n  \"content\": \"{content}\",\n  \"posted\": {postedDate}\n  \"author\": {\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n      \"email\": \"{email}\",\n      \"firstName\": \"{firstname}\",\n      \"lastName\": \"{lastname}\",\n      \"phone\": \"{phoneNumber}\"\n    }\n  }\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Delete SecondTweet",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('tweet')",
+											"",
+											"pm.test(\"Author should be the secondUser\", () => {",
+											"  pm.expect(sm.obj().author.username).to.eql(sm.env('secondUser'))",
+											"})",
+											"",
+											"pm.test(\"Content should be the secondTweet\", () => {",
+											"  pm.expect(sm.obj().content).to.eql(sm.tweetText(2))",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"username\": \"{{secondUser}}\",\n    \"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/tweets/{{secondTweetId}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{secondTweetId}}"
+									]
+								},
+								"description": "\"Deletes\" the tweet with the given id. If no such tweet exists or the provided credentials do not match author of the tweet, an error should be sent in lieu of a response. If a tweet is successfully \"deleted\", the response should contain the tweet data prior to deletion.\n\nIMPORTANT: This action should not actually drop any records from the database! Instead, develop a way to keep track of \"deleted\" tweets so that even if a tweet is deleted, data with relationships to it (like replies and reposts) are still intact.\n\nRequest:\n{\n\t\"username\": \"{username}\",\n\t\"password\": \"{password}\"\n}\n\nResponse:\n{\n  \"id\": {id},\n  \"content\": \"{content}\",\n  \"posted\": {postedDate}\n  \"author\": {\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n      \"email\": \"{email}\",\n      \"firstName\": \"{firstname}\",\n      \"lastName\": \"{lastname}\",\n      \"phone\": \"{phoneNumber}\"\n    }\n  }\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Delete SecondTweet Again",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n\t\"username\": \"{{secondUser}}\",\n\t\"password\": \"{{password}}\"\n}"
+								},
+								"url": {
+									"raw": "localhost:8080/tweets/{{secondTweetId}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{secondTweetId}}"
+									]
+								},
+								"description": "\"Deletes\" the tweet with the given id. If no such tweet exists or the provided credentials do not match author of the tweet, an error should be sent in lieu of a response. If a tweet is successfully \"deleted\", the response should contain the tweet data prior to deletion.\n\nIMPORTANT: This action should not actually drop any records from the database! Instead, develop a way to keep track of \"deleted\" tweets so that even if a tweet is deleted, data with relationships to it (like replies and reposts) are still intact.\n\nRequest:\n{\n  \"username\": \"{username}\",\n  \"password\": \"{password}\"\n}\n\nResponse:\n{\n  \"id\": {id},\n  \"content\": \"{content}\",\n  \"posted\": {postedDate}\n  \"author\": {\n    \"username\": \"{username}\",\n    \"joined\": {joinedDate},\n    \"profile\": {\n      \"email\": \"{email}\",\n      \"firstName\": \"{firstname}\",\n      \"lastName\": \"{lastname}\",\n      \"phone\": \"{phoneNumber}\"\n    }\n  }\n}"
+							},
+							"response": []
+						},
+						{
+							"name": "Get SecondTweet Context After Delete",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Error case: recorded here, scored by the final \"Error cases\" request.",
+											"",
+											"sm.expectError()"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/tweets/{{secondTweetId}}/context",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"tweets",
+										"{{secondTweetId}}",
+										"context"
+									]
+								},
+								"description": "Retrieves the context of the tweet with the given id. If that tweet is deleted or otherwise doesn't exist, an error should be sent in lieu of a response.\n\nIMPORTANT: While deleted tweets should not be included in the before and after properties of the result, transitive replies should. What that means is that if a reply to the target of the context is deleted, but there's another reply to the deleted reply, the deleted reply should be excluded but the other reply should remain.\n\nResponse:\n{\n  \"after\": [{\n      \"id\": {id},\n      \"content\": \"{context}\",\n      \"posted\": {postedDate}\n      \"author\": {\n        \"username\": \"{username}\",\n        \"joined\": {joinedDate},\n        \"profile\": {\n          \"email\": \"{email}\",\n          \"firstName\": \"{firstname}\",\n          \"lastName\": \"{lastname}\",\n          \"phone\": \"{phoneNumber}\"\n        }\n      },\n    }\n  ],\n  \"before\": [\n    {\n      \"id\": {id},\n      \"content\": \"{context}\",\n      \"posted\": {postedDate}\n      \"author\": {\n        \"username\": \"{username}\",\n        \"joined\": {joinedDate},\n        \"profile\": {\n          \"email\": \"{email}\",\n          \"firstName\": \"{firstname}\",\n          \"lastName\": \"{lastname}\",\n          \"phone\": \"{phoneNumber}\"\n        }\n      },\n    }\n  ],\n  \"target\": {\n      \"id\": {id},\n      \"content\": \"{context}\",\n      \"posted\": {postedDate}\n      \"author\": {\n        \"username\": \"{username}\",\n        \"joined\": {joinedDate},\n        \"profile\": {\n          \"email\": \"{email}\",\n          \"firstName\": \"{firstname}\",\n          \"lastName\": \"{lastname}\",\n          \"phone\": \"{phoneNumber}\"\n        }\n      },\n    }\n}\n"
+							},
+							"response": []
+						}
+					],
+					"description": "Tests for deleting tweets.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				}
+			],
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "Hashtag",
+			"item": [
+				{
+					"name": "Get All Tags",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"sm.ok()",
+									"",
+									"sm.schema('hashtags')",
+									"",
+									"pm.test(\"Contains only the first and second hashtags\", () => {",
+									"  pm.expect(sm.labels()).to.have.members([sm.env('firstTag'), sm.env('secondTag')])",
+									"})"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "localhost:8080/tags",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"tags"
+							]
+						},
+						"description": "Retrieves all hashtags tracked by the database.\n\nResponse:\n[\n  {\n    \"firstUsed\": {firstUsedDate},\n    \"label\": \"{label}\",\n    \"lastUsed\": {lastUsedDate}\n  }\n]"
+					},
+					"response": []
+				},
+				{
+					"name": "Get RandomTag",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Error case: recorded here, scored by the final \"Error cases\" request.",
+									"",
+									"sm.expectError()"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "localhost:8080/tags/randomTag",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"tags",
+								"randomTag"
+							]
+						},
+						"description": "Retrieves all (non-deleted) tweets tagged with the given hashtag label. The tweets should appear in reverse-chronological order. If no hashtag with the given label exists, an error should be sent in lieu of a response.\n\nA tweet is considered \"tagged\" by a hashtag if the tweet has content and the hashtag's label appears in that content following a #.\n\nResponse:\n[\n  {\n    \"id\": {id},\n    \"content\": \"{content}\",\n    \"posted\": {postedDate}\n    \"author\": {\n      \"username\": \"{username}\",\n      \"joined\": {joinedDate},\n      \"profile\": {\n        \"email\": \"{email}\",\n        \"firstName\": \"{firstname}\",\n        \"lastName\": \"{lastname}\",\n        \"phone\": \"{phoneNumber}\"\n      }\n    }\n  }\n]"
+					},
+					"response": []
+				}
+			],
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "Validate",
+			"item": [
+				{
+					"name": "Tag Validation",
+					"item": [
+						{
+							"name": "RandomTag Exists",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('boolean')",
+											"",
+											"pm.test(\"Should return false\", () => {",
+											"  pm.expect(sm.body()).to.eql(false)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/validate/tag/exists/randomTag",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"validate",
+										"tag",
+										"exists",
+										"randomTag"
+									]
+								},
+								"description": "Initially the \"firstTag\" environment variable should not exist in the student's database.\n\nExpected Status: success\nExpected Response Body: false"
+							},
+							"response": []
+						},
+						{
+							"name": "FirstTag Exists",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('boolean')",
+											"",
+											"pm.test(\"FirstTag should exist\", () => {",
+											"  pm.expect(sm.body()).to.eql(true)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/validate/tag/exists/{{firstTag}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"validate",
+										"tag",
+										"exists",
+										"{{firstTag}}"
+									]
+								},
+								"description": "Now that the firstTag has been created in the firstUser's tweet, we need to verify it exists. Should return true and a success status.\n\nExpected Status: success\nExpected Response Body: true"
+							},
+							"response": []
+						},
+						{
+							"name": "SecondTag Exists",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('boolean')",
+											"",
+											"pm.test(\"SecondTag should exist\", () => {",
+											"  pm.expect(sm.body()).to.eql(true)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/validate/tag/exists/{{secondTag}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"validate",
+										"tag",
+										"exists",
+										"{{secondTag}}"
+									]
+								},
+								"description": "Now that the secondTag has been created in the secondUser's tweet, we need to verify it exists. Should return true and a success status.\n\nExpected Status: success\nExpected Response Body: true"
+							},
+							"response": []
+						}
+					],
+					"description": "Tests for the /tag validation endpoint.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				},
+				{
+					"name": "User Validation",
+					"item": [
+						{
+							"name": "RandomUser Available",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('boolean')",
+											"",
+											"pm.test(\"Should return true\", () => {",
+											"  pm.expect(sm.body()).to.eql(true)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/validate/username/available/@randomUser",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"validate",
+										"username",
+										"available",
+										"@randomUser"
+									]
+								},
+								"description": "Validates that the /username/available/@{username} endpoint is in the correct format."
+							},
+							"response": []
+						},
+						{
+							"name": "RandomUser Exists",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('boolean')",
+											"",
+											"pm.test(\"Should return false\", () => {",
+											"  pm.expect(sm.body()).to.eql(false)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "localhost:8080/validate/username/exists/@randomUser",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"validate",
+										"username",
+										"exists",
+										"@randomUser"
+									]
+								},
+								"description": "Validates that the /username/exists/@{username} endpoint is in the correct format."
+							},
+							"response": []
+						},
+						{
+							"name": "FirstUser Available After Creation",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('boolean')",
+											"",
+											"pm.test(\"FirstUser should not be available\", () => {",
+											"  pm.expect(sm.body()).to.eql(false)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/validate/username/available/@{{firstUser}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"validate",
+										"username",
+										"available",
+										"@{{firstUser}}"
+									]
+								},
+								"description": "Validates that the /username/available/@{username} endpoint is in the correct format."
+							},
+							"response": []
+						},
+						{
+							"name": "FirstUser Exists After Creation",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('boolean')",
+											"",
+											"pm.test(\"FirstUser should exist\", () => {",
+											"  pm.expect(sm.body()).to.eql(true)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/validate/username/exists/@{{firstUser}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"validate",
+										"username",
+										"exists",
+										"@{{firstUser}}"
+									]
+								},
+								"description": "Validates that the /username/available/@{username} endpoint is in the correct format."
+							},
+							"response": []
+						},
+						{
+							"name": "SecondUser Available After Creation",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('boolean')",
+											"",
+											"pm.test(\"SecondUser should not be available\", () => {",
+											"  pm.expect(sm.body()).to.eql(false)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/validate/username/available/@{{secondUser}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"validate",
+										"username",
+										"available",
+										"@{{secondUser}}"
+									]
+								},
+								"description": "Validates that the /username/available/@{username} endpoint is in the correct format."
+							},
+							"response": []
+						},
+						{
+							"name": "SecondUser Exists After Creation",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"sm.ok()",
+											"",
+											"sm.schema('boolean')",
+											"",
+											"pm.test(\"SecondUser should exist\", () => {",
+											"  pm.expect(sm.body()).to.eql(true)",
+											"})"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "localhost:8080/validate/username/exists/@{{secondUser}}",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"validate",
+										"username",
+										"exists",
+										"@{{secondUser}}"
+									]
+								},
+								"description": "Validates that the /username/available/@{username} endpoint is in the correct format."
+							},
+							"response": []
+						}
+					],
+					"description": "Test for the /username validation endpoint.",
+					"protocolProfileBehavior": {},
+					"_postman_isSubFolder": true
+				}
+			],
+			"description": "requests for the validate endpoint.",
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "Cleanup",
+			"item": [
+				{
+					"name": "FirstUser Unfollow SecondUser",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"sm.ok()"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \t\"username\": \"{{firstUser}}\",\n  \t\"password\": \"{{password}}\"\n}"
+						},
+						"url": {
+							"raw": "localhost:8080/users/@{{secondUser}}/unfollow",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"users",
+								"@{{secondUser}}",
+								"unfollow"
+							]
+						},
+						"description": "Attempts to unfollow the firstUser without providing the username of the secondUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+					},
+					"response": []
+				},
+				{
+					"name": "SecondUser Unfollow FirstUser",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"sm.ok()"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \t\"username\": \"{{secondUser}}\",\n  \t\"password\": \"{{password}}\"\n}"
+						},
+						"url": {
+							"raw": "localhost:8080/users/@{{firstUser}}/unfollow",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"users",
+								"@{{firstUser}}",
+								"unfollow"
+							]
+						},
+						"description": "Attempts to unfollow the firstUser without providing the username of the secondUser. Should return an error status and no body.\n\nExpected Status: error\nExpected Body: none"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete FirstUser",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"sm.ok()",
+									"",
+									"sm.schema('user')",
+									"",
+									"pm.test(\"Username is correct\", () => {",
+									"  pm.expect(sm.obj().username).to.eql(sm.env('firstUser'))",
+									"})",
+									"",
+									"pm.test(\"Joined has not been modified\", () => {",
+									"  sm.sameTime(sm.obj().joined, sm.env('firstUserJoined'))",
+									"})",
+									"",
+									"pm.test(\"Profile is correct\", () => {",
+									"  sm.profileMatches(sm.obj().profile, 1)",
+									"})"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"{{firstUser}}\",\n    \"password\": \"{{password}}\"\n}"
+						},
+						"url": {
+							"raw": "localhost:8080/users/@{{firstUser}}",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"users",
+								"@{{firstUser}}"
+							]
+						},
+						"description": "\"Deletes\" a user with the given username. If no such user exists or the provided credentials do not match the user, an error should be sent in lieu of a response. If a user is successfully \"deleted\", the response should contain the user data prior to deletion.\n\n**IMPORTANT**: This action should not actually drop any records from the database! Instead, develop a way to keep track of \"deleted\" users so that if a user is re-activated, all of their tweets and information are restored.\n\n#### Request\n```\n{\n\t\"credentials\": {\n\t\t\"username\": \"string\",\n\t\t\"password\": \"string\"\n\t}\n}\n```\n\n#### Response\n```\n{ // User\n\t\"username\": \"string\",\n\t\"profile\": {\n\t\t\"firstName\"?: \"string\",\n\t\t\"lastName\"?: \"string\",\n\t\t\"email\": \"string\",\n\t\t\"phone\"?: \"string\"\n\t},\n\t\"joined\": timestamp\n}\n```\n\n* Remember that question marks denote optional values."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete SecondUser",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"sm.ok()",
+									"",
+									"sm.schema('user')",
+									"",
+									"pm.test(\"Username is correct\", () => {",
+									"  pm.expect(sm.obj().username).to.eql(sm.env('secondUser'))",
+									"})",
+									"",
+									"pm.test(\"Joined has not been modified\", () => {",
+									"  sm.sameTime(sm.obj().joined, sm.env('secondUserJoined'))",
+									"})",
+									"",
+									"pm.test(\"Profile is correct\", () => {",
+									"  sm.profileMatches(sm.obj().profile, 2)",
+									"})"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"{{secondUser}}\",\n    \"password\": \"{{password}}\"\n}"
+						},
+						"url": {
+							"raw": "localhost:8080/users/@{{secondUser}}",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"users",
+								"@{{secondUser}}"
+							]
+						},
+						"description": "\"Deletes\" a user with the given username. If no such user exists or the provided credentials do not match the user, an error should be sent in lieu of a response. If a user is successfully \"deleted\", the response should contain the user data prior to deletion.\n\n**IMPORTANT**: This action should not actually drop any records from the database! Instead, develop a way to keep track of \"deleted\" users so that if a user is re-activated, all of their tweets and information are restored.\n\n#### Request\n```\n{\n\t\"credentials\": {\n\t\t\"username\": \"string\",\n\t\t\"password\": \"string\"\n\t}\n}\n```\n\n#### Response\n```\n{ // User\n\t\"username\": \"string\",\n\t\"profile\": {\n\t\t\"firstName\"?: \"string\",\n\t\t\"lastName\"?: \"string\",\n\t\t\"email\": \"string\",\n\t\t\"phone\"?: \"string\"\n\t},\n\t\"joined\": timestamp\n}\n```\n\n* Remember that question marks denote optional values."
+					},
+					"response": []
+				}
+			],
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "Results",
+			"item": [
+				{
+					"name": "Error cases",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "localhost:8080/tweets",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"tweets"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Scores every error case recorded during the run. An error case counts only if the same",
+									"// endpoint returned a success somewhere in this run: a missing endpoint also returns a 4xx.",
+									"const cases = JSON.parse(pm.collectionVariables.get('errorCases') || '[]')",
+									"const works = JSON.parse(pm.collectionVariables.get('workingRoutes') || '[]')",
+									"cases.forEach((c) => {",
+									"  pm.test(`Error case: ${c.name}`, () => {",
+									"    pm.expect(works.includes(c.route), `${c.route} never returned a success in this run, so it isn't working yet`).to.be.true",
+									"    pm.expect(c.code, `${c.route} should respond with a 4xx error, but returned ${c.code}`).to.be.within(400, 499)",
+									"  })",
+									"})"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"protocolProfileBehavior": {},
+	"event": [
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Shared helpers for every request in this suite (runs before each request's own tests).",
+					"sm = (() => {",
+					"  const env = (k) => pm.environment.get(k)",
+					"  const body = () => { try { return pm.response.json() } catch (e) { return undefined } }",
+					"  const arr = () => { const b = body(); pm.expect(b, 'response body should be a JSON array').to.be.an('array'); return b }",
+					"  const obj = () => { const b = body(); pm.expect(b, 'response body should be a JSON object').to.be.an('object'); pm.expect(b).to.not.eql(null); return b }",
+					"",
+					"  const routeOf = () => {",
+					"    const segs = pm.request.url.path.filter((s) => s !== '')",
+					"    const out = segs.map((s, i) => {",
+					"      if (s.startsWith('@')) return '@{username}'",
+					"      if (i === 1 && segs[0] === 'tweets') return '{id}'",
+					"      if (i === 1 && segs[0] === 'tags') return '{label}'",
+					"      if (segs[0] === 'validate' && segs[1] === 'tag' && i === 3) return '{label}'",
+					"      return s",
+					"    })",
+					"    return pm.request.method + ' ' + out.join('/')",
+					"  }",
+					"  const readList = (k) => JSON.parse(pm.collectionVariables.get(k) || '[]')",
+					"  const writeList = (k, v) => pm.collectionVariables.set(k, JSON.stringify(v))",
+					"",
+					"  const opt = (t) => ({ type: [t, 'null'] })",
+					"  const time = { type: ['string', 'number'] }",
+					"  const definitions = {",
+					"    profile: { type: 'object', required: ['email'], properties: {",
+					"      firstName: opt('string'), lastName: opt('string'), email: { type: 'string' }, phone: opt('string') } },",
+					"    user: { type: 'object', required: ['username', 'profile', 'joined'], properties: {",
+					"      username: { type: 'string' }, profile: { $ref: '#/definitions/profile' }, joined: time },",
+					"      not: { anyOf: [{ required: ['password'] }, { required: ['credentials'] }] } },",
+					"    tweet: { type: 'object', required: ['id', 'author', 'posted'], properties: {",
+					"      id: { type: 'number' }, author: { $ref: '#/definitions/user' }, posted: time, content: opt('string'),",
+					"      inReplyTo: { anyOf: [{ type: 'null' }, { $ref: '#/definitions/tweet' }] },",
+					"      repostOf: { anyOf: [{ type: 'null' }, { $ref: '#/definitions/tweet' }] } } },",
+					"    hashtag: { type: 'object', required: ['label', 'firstUsed', 'lastUsed'], properties: {",
+					"      label: { type: 'string' }, firstUsed: time, lastUsed: time } },",
+					"  }",
+					"  const shapes = {",
+					"    user: { $ref: '#/definitions/user' },",
+					"    users: { type: 'array', items: { $ref: '#/definitions/user' } },",
+					"    tweet: { $ref: '#/definitions/tweet' },",
+					"    tweets: { type: 'array', items: { $ref: '#/definitions/tweet' } },",
+					"    hashtags: { type: 'array', items: { $ref: '#/definitions/hashtag' } },",
+					"    boolean: { type: 'boolean' },",
+					"    context: { type: 'object', required: ['target', 'before', 'after'], properties: {",
+					"      target: { $ref: '#/definitions/tweet' },",
+					"      before: { type: 'array', items: { $ref: '#/definitions/tweet' } },",
+					"      after: { type: 'array', items: { $ref: '#/definitions/tweet' } } } },",
+					"  }",
+					"",
+					"  const tweetText = (n) => n === 1",
+					"    ? `Tweet from the first user! @${env('secondUser')} #${env('firstTag')}`",
+					"    : `Tweet from the second user! @${env('firstUser')} #${env('secondTag')}`",
+					"  const who = (n) => (n === 1 ? 'firstUser' : 'secondUser')",
+					"",
+					"  return {",
+					"    env, body, arr, obj, tweetText, who,",
+					"    ok: (label = 'Status success') => pm.test(label, () => pm.response.to.be.success),",
+					"    schema: (kind) => pm.test('Schema is valid', () => {",
+					"      const Ajv = require('ajv')",
+					"      const ajv = new Ajv({ allErrors: true })",
+					"      const valid = ajv.validate(Object.assign({ definitions }, shapes[kind]), body())",
+					"      pm.expect(valid, ajv.errorsText()).to.be.true",
+					"    }),",
+					"    profileMatches: (p, n) => {",
+					"      const u = who(n)",
+					"      pm.expect(p, 'profile').to.be.an('object')",
+					"      pm.expect(p.firstName).to.eql(env(u + 'FirstName'))",
+					"      pm.expect(p.lastName).to.eql(env(u + 'LastName'))",
+					"      pm.expect(p.email).to.eql(env(u + 'Email'))",
+					"      pm.expect(p.phone).to.eql(env(u + 'Phone'))",
+					"    },",
+					"    sameTime: (a, b) => {",
+					"      pm.expect(a, 'timestamp').to.exist",
+					"      const t = new Date(a).getTime()",
+					"      pm.expect(Number.isNaN(t), 'timestamp should be a valid date').to.be.false",
+					"      pm.expect(t, 'timestamp').to.eql(new Date(b).getTime())",
+					"    },",
+					"    usernames: () => arr().map((x) => x.username),",
+					"    labels: () => arr().map((x) => x.label),",
+					"    expectError: () => {",
+					"      const cases = readList('errorCases')",
+					"      cases.push({ name: pm.info.requestName, route: routeOf(), code: pm.response.code })",
+					"      writeList('errorCases', cases)",
+					"    },",
+					"    markRoute: () => {",
+					"      if (pm.response.code >= 200 && pm.response.code < 300) {",
+					"        const works = readList('workingRoutes')",
+					"        if (!works.includes(routeOf())) { works.push(routeOf()); writeList('workingRoutes', works) }",
+					"      }",
+					"    },",
+					"  }",
+					"})()",
+					"sm.markRoute()"
+				]
+			}
+		}
+	]
+}
