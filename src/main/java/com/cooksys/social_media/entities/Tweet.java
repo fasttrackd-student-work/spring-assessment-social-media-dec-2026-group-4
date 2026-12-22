@@ -29,7 +29,6 @@ public class Tweet {
 
     private boolean deleted;
 
-    @Column(nullable = false)
     private String content;
 
     @ManyToOne
