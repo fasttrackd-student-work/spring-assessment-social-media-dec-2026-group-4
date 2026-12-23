@@ -1,4 +1,4 @@
-package com.cooksys.social_media.embeddable;
+package com.cooksys.social_media.embeddables;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

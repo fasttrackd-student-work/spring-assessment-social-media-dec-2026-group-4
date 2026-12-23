@@ -3,8 +3,8 @@ package com.cooksys.social_media.entities;
 import java.sql.Timestamp;
 import java.util.List;
 
-import com.cooksys.social_media.embeddable.Profile;
-import com.cooksys.social_media.embeddable.Credentials;
+import com.cooksys.social_media.embeddables.Credentials;
+import com.cooksys.social_media.embeddables.Profile;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -16,7 +16,6 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
