@@ -7,7 +7,7 @@ import com.cooksys.social_media.model.user.ProfileDto;
 
 @Mapper(componentModel="spring")
 public interface ProfileMapper {
-    Profile DtoToEntity(ProfileDto profileDto);
+    Profile dtoToEntity(ProfileDto profileDto);
     ProfileDto entityToDto(Profile profile);
 
 }
