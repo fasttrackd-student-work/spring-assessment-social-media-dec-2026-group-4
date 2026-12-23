@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import com.cooksys.social_media.embeddable.Profile;
-import com.zaxxer.hikari.util.Credentials;
+import com.cooksys.social_media.embeddable.Credentials;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
