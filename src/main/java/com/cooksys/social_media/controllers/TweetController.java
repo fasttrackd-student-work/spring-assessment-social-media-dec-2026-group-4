@@ -8,6 +8,7 @@ import com.cooksys.social_media.model.user.CredentialsDto;
 import com.cooksys.social_media.model.user.UserResponseDto;
 import com.cooksys.social_media.services.TweetService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,6 +25,7 @@ public class TweetController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public TweetResponseDto createTweet(@RequestBody TweetRequestDto tweetRequestDto) {
         return tweetService.createTweet(tweetRequestDto);
     }
@@ -44,11 +46,13 @@ public class TweetController {
     }
 
     @PostMapping("/{id}/reply")
+    @ResponseStatus(HttpStatus.CREATED)
     public TweetResponseDto replyToTweet(@PathVariable Integer id, @RequestBody TweetRequestDto tweetRequestDto) {
         return tweetService.replyToTweet(id, tweetRequestDto);
     }
 
     @PostMapping("/{id}/repost")
+    @ResponseStatus(HttpStatus.CREATED)
     public TweetResponseDto repostTweet(@PathVariable Integer id, @RequestBody CredentialsDto credentialsDto) {
         return tweetService.repostTweet(id, credentialsDto);
     }
