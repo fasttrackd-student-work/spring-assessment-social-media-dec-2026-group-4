@@ -1,4 +1,4 @@
-package com.cooksys.social_media.Exceptions;
+package com.cooksys.social_media.exceptions;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
