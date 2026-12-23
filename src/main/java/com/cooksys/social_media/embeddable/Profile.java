@@ -7,15 +7,15 @@ import lombok.Data;
 @Embeddable
 @Data
 public class Profile {
-    @Column(nullable = false, name = "firstName")
+    @Column(name = "firstName")
     private String firstName;
 
-    @Column(nullable = false, name = "lastName")
+    @Column(name = "lastName")
     private String lastName;
 
     @Column(nullable = false, name = "email")
     private String email;
 
-    @Column(nullable = false, name = "phone")
+    @Column(name = "phone")
     private String phone;
 }
