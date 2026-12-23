@@ -1,6 +1,6 @@
 package com.cooksys.social_media.entities;
 
-import java.time.LocalDateTime;
+import java.sql.Timestamp;
 import java.util.List;
 
 import jakarta.persistence.Column;
@@ -24,9 +24,11 @@ public class Hashtag {
     @Column(nullable = false, unique = false)
     private String label;
 
-    private LocalDateTime firstUsed;
+    @Column(nullable = false)
+    private Timestamp firstUsed;
 
-    private LocalDateTime lastUsed;
+    @Column(nullable = false)
+    private Timestamp lastUsed;
 
     @ManyToMany(mappedBy = "hashtags")
     private List<Tweet> tweets;

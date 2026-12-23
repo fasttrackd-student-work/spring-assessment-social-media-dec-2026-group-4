@@ -1,6 +1,6 @@
 package com.cooksys.social_media.entities;
 
-import java.time.LocalDateTime;
+import java.sql.Timestamp;
 import java.util.List;
 
 import jakarta.persistence.Column;
@@ -35,7 +35,7 @@ public class User {
     private boolean deleted;
 
     @Column(nullable = false)
-    private LocalDateTime joined;
+    private Timestamp joined;
 
     @Column(nullable = false)
     private String firstName;

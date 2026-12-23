@@ -1,6 +1,6 @@
 package com.cooksys.social_media.entities;
 
-import java.time.LocalDateTime;
+import java.sql.Timestamp;
 import java.util.List;
 
 import jakarta.persistence.Column;
@@ -25,7 +25,7 @@ public class Tweet {
     private Integer id;
 
     @Column(nullable = false)
-    private LocalDateTime posted;
+    private Timestamp posted;
 
     private boolean deleted;
 
