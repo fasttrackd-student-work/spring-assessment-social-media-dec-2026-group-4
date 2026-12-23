@@ -1,0 +1,12 @@
+package com.cooksys.social_media.mappers.tweet;
+import com.cooksys.social_media.entities.Tweet;
+import com.cooksys.social_media.model.tweet.TweetResponseDto;
+import org.mapstruct.Mapper;
+
+import java.util.List;
+
+@Mapper(componentModel = "spring")
+public interface TweetMapper {
+    TweetResponseDto entityToResponseDto(Tweet tweet);
+    List<TweetResponseDto> entityToResponseDtos(List<Tweet> tweets);
+}
