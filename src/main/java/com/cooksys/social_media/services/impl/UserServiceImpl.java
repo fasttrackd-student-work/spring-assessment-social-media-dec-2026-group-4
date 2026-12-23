@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.cooksys.social_media.entities.User;
-// import com.cooksys.social_media.respositories.UserRepository;
+import com.cooksys.social_media.respositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
 
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,7 @@ import com.cooksys.social_media.model.user.UserResponseDto;
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
-    // private final UserRepository userRepository;
+    private final UserRepository userRepository;
 
     @Override
     public List<User> getAllUsers() {
