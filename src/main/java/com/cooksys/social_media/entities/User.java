@@ -3,7 +3,11 @@ package com.cooksys.social_media.entities;
 import java.sql.Timestamp;
 import java.util.List;
 
+import com.cooksys.social_media.embeddable.Profile;
+import com.cooksys.social_media.embeddable.Credentials;
+
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -26,31 +30,19 @@ public class User {
     @GeneratedValue
     private Integer id;
 
-    @Column(nullable = false, unique = true)
-    private String username;
-
-    @Column(nullable = false)
-    private String password;
-
     private boolean deleted;
 
     @Column(nullable = false)
     private Timestamp joined;
 
-    @Column(nullable = false)
-    private String firstName;
-
-    @Column(nullable = false)
-    private String lastName;
-
-    @Column(nullable = false)
-    private String email;
-
-    @Column(nullable = false)
-    private String phone;
-
     @OneToMany(mappedBy = "author")
     private List<Tweet> tweets;
+
+    @Embedded
+    private Profile profile;
+
+    @Embedded
+    private Credentials credentials;
 
     @ManyToMany
     @JoinTable(
