@@ -6,6 +6,6 @@ import org.springframework.stereotype.Repository;
 import com.cooksys.social_media.entities.Hashtag;
 
 @Repository
-public interface HashtagRepository extends JpaRepository<Hashtag, Long> {
+public interface HashtagRepository extends JpaRepository<Hashtag, Integer> {
     
 }
