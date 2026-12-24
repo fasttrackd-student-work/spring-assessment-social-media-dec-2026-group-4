@@ -14,6 +14,7 @@ import jakarta.persistence.OneToMany;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
 @NoArgsConstructor
@@ -25,6 +26,7 @@ public class Tweet {
     private Integer id;
 
     @Column(nullable = false)
+    @CreationTimestamp
     private Timestamp posted;
 
     private boolean deleted;
