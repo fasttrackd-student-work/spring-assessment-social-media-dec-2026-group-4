@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.cooksys.social_media.entities.User;
-import com.cooksys.social_media.respositories.UserRepository;
+import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
 
 import lombok.RequiredArgsConstructor;
@@ -42,7 +42,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User deleteUser(CredentialsDto credentialsDto) {
+    public UserResponseDto deleteUser(CredentialsDto credentialsDto) {
         return null;
     }
 
