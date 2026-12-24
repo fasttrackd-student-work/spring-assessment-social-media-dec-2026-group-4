@@ -14,9 +14,9 @@ public interface UserService {
 
     UserResponseDto getUser(String username);
 
-    UserResponseDto updateUser(UserRequestDto userRequestDto);
+    UserResponseDto updateUser(UserRequestDto userRequestDto, String username);
 
-    UserResponseDto deleteUser(CredentialsDto credentialsDto);
+    UserResponseDto deleteUser(CredentialsDto credentialsDto, String username);
 
     void followUser(CredentialsDto credentialsDto, String username);
 

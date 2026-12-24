@@ -36,12 +36,12 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponseDto updateUser(UserRequestDto userRequestDto) {
+    public UserResponseDto updateUser(UserRequestDto userRequestDto, String username) {
         return null;
     }
 
     @Override
-    public UserResponseDto deleteUser(CredentialsDto credentialsDto) {
+    public UserResponseDto deleteUser(CredentialsDto credentialsDto, String username) {
         return null;
     }
 

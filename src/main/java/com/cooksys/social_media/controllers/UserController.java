@@ -42,13 +42,13 @@ public class UserController {
     }
 
     @PatchMapping("/@{username}")
-    public UserResponseDto updateUser(@RequestBody UserRequestDto userRequestDto) {
-        return userService.updateUser(userRequestDto);
+    public UserResponseDto updateUser(@RequestBody UserRequestDto userRequestDto, @PathVariable String username) {
+        return userService.updateUser(userRequestDto, username);
     }
 
     @DeleteMapping("/@{username}")
-    public UserResponseDto deleteUser(@RequestBody CredentialsDto credentialsDto) {
-        return userService.deleteUser(credentialsDto);
+    public UserResponseDto deleteUser(@RequestBody CredentialsDto credentialsDto, @PathVariable String username) {
+        return userService.deleteUser(credentialsDto, username);
     }
 
     @PostMapping("/@{username}/follow")
