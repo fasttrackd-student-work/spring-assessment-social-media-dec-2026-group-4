@@ -7,10 +7,8 @@ import com.cooksys.social_media.model.user.CredentialsDto;
 import com.cooksys.social_media.model.user.UserRequestDto;
 import com.cooksys.social_media.model.user.UserResponseDto;
 
-import com.cooksys.social_media.entities.User;
-
 public interface UserService {
-    List<User> getAllUsers();
+    List<UserResponseDto> getAllUsers();
     
     UserResponseDto createUser(UserRequestDto userRequestDto);
 
