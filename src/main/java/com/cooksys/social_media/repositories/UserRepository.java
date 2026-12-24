@@ -1,4 +1,4 @@
-package com.cooksys.social_media.respositories;
+package com.cooksys.social_media.repositories;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
