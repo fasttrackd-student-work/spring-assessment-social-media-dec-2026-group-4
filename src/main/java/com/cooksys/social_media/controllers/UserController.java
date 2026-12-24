@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.cooksys.social_media.services.UserService;
-import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.model.tweet.TweetResponseDto;
 import com.cooksys.social_media.model.user.CredentialsDto;
 import com.cooksys.social_media.model.user.UserRequestDto;
@@ -28,7 +27,7 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping
-    public List<User> getAllUsers() {
+    public List<UserResponseDto> getAllUsers() {
         return userService.getAllUsers();
     }
 
@@ -47,9 +46,8 @@ public class UserController {
         return userService.updateUser(userRequestDto);
     }
 
-    // Is user the correct return type?
     @DeleteMapping("/@{username}")
-    public User deleteUser(@RequestBody CredentialsDto credentialsDto) {
+    public UserResponseDto deleteUser(@RequestBody CredentialsDto credentialsDto) {
         return userService.deleteUser(credentialsDto);
     }
 
