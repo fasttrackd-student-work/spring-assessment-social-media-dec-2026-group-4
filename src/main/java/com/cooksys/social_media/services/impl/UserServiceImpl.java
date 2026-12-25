@@ -5,9 +5,15 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import com.cooksys.social_media.embeddables.Profile;
 import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
+
+import jakarta.persistence.Column;
+
 import com.cooksys.social_media.mappers.UserMapper;
+import com.cooksys.social_media.mappers.CredentialsMapper;
+import com.cooksys.social_media.mappers.ProfileMapper;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,6 +30,28 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final CredentialsMapper credentialsMapper;
+    private final ProfileMapper profileMapper;
+
+    // helper method to get user by username
+    private User getUserByUsername(String username) {
+        Optional<User> optionalUser = userRepository.findByCredentials_Username(username);
+
+        // no active user, throw error
+        if (optionalUser.isEmpty() || optionalUser.get().isDeleted()) {
+            throw new BadRequestException("No active user found");
+        }
+        return optionalUser.get();
+    }
+
+    // helper method that returns false if credential is null or any credential value is null/blank 
+    private boolean validateCredentials(UserRequestDto userRequestDto) {
+        return userRequestDto.credentials() != null
+                && userRequestDto.credentials().username() != null
+                && !userRequestDto.credentials().username().isBlank()
+                && userRequestDto.credentials().password() != null
+                && !userRequestDto.credentials().password().isBlank();
+    }
 
     @Override
     public List<UserResponseDto> getAllUsers() {
@@ -33,9 +61,9 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserResponseDto createUser(UserRequestDto userRequestDto) {
         // error if credentials, profile, username, password, or email missing
-        if (userRequestDto.credentials() == null || userRequestDto.profile() == null || userRequestDto.credentials().username() == null 
-            || userRequestDto.credentials().password() == null || userRequestDto.profile().email() == null) {
-                throw new BadRequestException("All fields are required");
+        if (!validateCredentials(userRequestDto) || userRequestDto.profile() == null 
+        || userRequestDto.profile().email() == null || userRequestDto.profile().email().isBlank()) {
+            throw new BadRequestException("All fields are required");
         }
         Optional<User> optionalUser = userRepository.findByCredentials_Username(userRequestDto.credentials().username());
         // error if user has username already and is not deleted
@@ -47,9 +75,10 @@ public class UserServiceImpl implements UserService {
             // reactivate user if user was deleted
             existingUser.setDeleted(false);
             return userMapper.entityToResponseDto(userRepository.saveAndFlush(existingUser));
-        }
-        else {
+        } else {
             User user = userMapper.requestDtoToEntity(userRequestDto);
+            user.setCredentials(credentialsMapper.dtoToEntity(userRequestDto.credentials()));
+            user.setProfile(profileMapper.dtoToEntity(userRequestDto.profile()));
             user.setDeleted(false);
             return userMapper.entityToResponseDto(userRepository.saveAndFlush(user));
         }
@@ -57,20 +86,53 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponseDto getUser(String username) {
-
-        Optional<User> optionalUser = userRepository.findByCredentials_Username(username);
-        
-        // no active user, throw error
-        if (optionalUser.isEmpty() || optionalUser.get().isDeleted()) {
-            throw new BadRequestException("No active user found");
-        }
-
-        return userMapper.entityToResponseDto(optionalUser.get());
+        return userMapper.entityToResponseDto(getUserByUsername(username));
     }
 
     @Override
     public UserResponseDto updateUser(UserRequestDto userRequestDto, String username) {
-        return null;
+        // change only profile fields
+
+        // error if no such active user
+        User foundUser = getUserByUsername(username);
+
+        // error if credentials is null or any fields in credentials are null/blank
+        if (!validateCredentials(userRequestDto)) {
+            throw new BadRequestException("Invalid credentials");
+        }
+
+        // error if credentials don't match
+        if (!userRequestDto.credentials().password().equals(foundUser.getCredentials().getPassword())
+                || !userRequestDto.credentials().username().equals(foundUser.getCredentials().getUsername())) {
+            throw new BadRequestException("Credentials don't match");
+
+        }
+
+        // erorr if profile is null
+        if (userRequestDto.profile() == null) {
+            throw new BadRequestException("Profile missing");
+        }
+
+        // update profile fields is not null or empty
+        String requestEmail = userRequestDto.profile().email();
+        String requestPhone = userRequestDto.profile().phone();
+        String requestFirstName = userRequestDto.profile().firstName();
+        String requestLastName = userRequestDto.profile().lastName();
+
+        if (requestEmail != null && !requestEmail.isBlank()) {
+            foundUser.getProfile().setEmail(requestEmail);
+        }
+        if (requestPhone != null && !requestPhone.isBlank()) {
+            foundUser.getProfile().setPhone(requestPhone);
+        }
+        if (requestFirstName != null && !requestFirstName.isBlank()) {
+            foundUser.getProfile().setFirstName(requestFirstName);
+        }
+        if (requestLastName != null && !requestLastName.isBlank()) {
+            foundUser.getProfile().setLastName(requestLastName);
+        }
+
+        return userMapper.entityToResponseDto(userRepository.saveAndFlush(foundUser));
     }
 
     @Override

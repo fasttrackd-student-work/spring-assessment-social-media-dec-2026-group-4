@@ -18,4 +18,6 @@ public interface UserMapper {
     
     List<UserResponseDto> entitiesToResponseDtos(List<User> users);
 
+    User responseToEntity(UserResponseDto userResponseDto);
+
 }
