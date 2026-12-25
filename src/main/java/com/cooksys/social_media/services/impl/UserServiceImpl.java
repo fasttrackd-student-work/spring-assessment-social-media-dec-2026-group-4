@@ -137,7 +137,21 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponseDto deleteUser(CredentialsDto credentialsDto, String username) {
-        return null;
+        // error if no such active user
+        User foundUser = getUserByUsername(username);
+
+        // error when credentials dont match
+        validateCredentialsMatch(credentialsDto, foundUser);
+
+        // save the user as it was before deleting
+        UserResponseDto userBeforeDeleting = userMapper.entityToResponseDto(foundUser);
+
+        // soft delete user
+        foundUser.setDeleted(true);
+        userRepository.saveAndFlush(foundUser);
+
+        // return the user as it was before deleting
+        return userBeforeDeleting;
     }
 
     @Override
