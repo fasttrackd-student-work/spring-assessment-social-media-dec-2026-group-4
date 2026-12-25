@@ -57,7 +57,15 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponseDto getUser(String username) {
-        return null;
+
+        Optional<User> optionalUser = userRepository.findByCredentials_Username(username);
+        
+        // no active user, throw error
+        if (optionalUser.isEmpty() || optionalUser.get().isDeleted()) {
+            throw new BadRequestException("No active user found");
+        }
+
+        return userMapper.entityToResponseDto(optionalUser.get());
     }
 
     @Override
