@@ -32,7 +32,27 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponseDto createUser(UserRequestDto userRequestDto) {
-        return null;
+        // error if credentials, profile, username, password, or email missing
+        if (userRequestDto.credentials() == null || userRequestDto.profile() == null || userRequestDto.credentials().username() == null 
+            || userRequestDto.credentials().password() == null || userRequestDto.profile().email() == null) {
+                throw new BadRequestException("All fields are required");
+        }
+        Optional<User> optionalUser = userRepository.findByCredentials_Username(userRequestDto.credentials().username());
+        // error if user has username already and is not deleted
+        if (optionalUser.isPresent()) {
+            User existingUser = optionalUser.get();
+            if (!existingUser.isDeleted()) {
+                throw new BadRequestException("Username already exists");
+            }
+            // reactivate user if user was deleted
+            existingUser.setDeleted(false);
+            return userMapper.entityToResponseDto(userRepository.saveAndFlush(existingUser));
+        }
+        else {
+            User user = userMapper.requestDtoToEntity(userRequestDto);
+            user.setDeleted(false);
+            return userMapper.entityToResponseDto(userRepository.saveAndFlush(user));
+        }
     }
 
     @Override
