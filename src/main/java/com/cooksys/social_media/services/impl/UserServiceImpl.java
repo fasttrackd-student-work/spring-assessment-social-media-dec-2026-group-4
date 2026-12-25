@@ -42,12 +42,21 @@ public class UserServiceImpl implements UserService {
     }
 
     // helper method that returns false if credential is null or any credential value is null/blank 
-    private boolean validateCredentials(UserRequestDto userRequestDto) {
-        return userRequestDto.credentials() != null
-                && userRequestDto.credentials().username() != null
-                && !userRequestDto.credentials().username().isBlank()
-                && userRequestDto.credentials().password() != null
-                && !userRequestDto.credentials().password().isBlank();
+    private void validateCredentialsPresent(UserRequestDto userRequestDto) {
+        if (userRequestDto.credentials() == null
+                || userRequestDto.credentials().username() == null
+                || userRequestDto.credentials().username().isBlank()
+                || userRequestDto.credentials().password() == null
+                || userRequestDto.credentials().password().isBlank()) {
+            throw new BadRequestException("Credentials are required");
+        }
+    }
+
+    private void validateCredentialsMatch(CredentialsDto credentialsDto, User user) {
+        if (!credentialsDto.password().equals(user.getCredentials().getPassword())
+                || !credentialsDto.username().equals(user.getCredentials().getUsername())) {
+            throw new BadRequestException("Credentials don't match");
+        }
     }
 
     @Override
@@ -57,10 +66,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponseDto createUser(UserRequestDto userRequestDto) {
-        // error if credentials, profile, username, password, or email missing
-        if (!validateCredentials(userRequestDto) || userRequestDto.profile() == null 
-        || userRequestDto.profile().email() == null || userRequestDto.profile().email().isBlank()) {
-            throw new BadRequestException("All fields are required");
+        // error if credentials is null or username or password null/blank
+        validateCredentialsPresent(userRequestDto);
+        
+        // error if profile is null or email is null/blank
+        if (userRequestDto.profile() == null || userRequestDto.profile().email() == null || userRequestDto.profile().email().isBlank()) {
+            throw new BadRequestException("Profile and email are required");
         }
         Optional<User> optionalUser = userRepository.findByCredentials_Username(userRequestDto.credentials().username());
         // error if user has username already and is not deleted
@@ -92,16 +103,10 @@ public class UserServiceImpl implements UserService {
         User foundUser = getUserByUsername(username);
 
         // error if credentials is null or any fields in credentials are null/blank
-        if (!validateCredentials(userRequestDto)) {
-            throw new BadRequestException("Invalid credentials");
-        }
+        validateCredentialsPresent(userRequestDto);
 
         // error if credentials don't match
-        if (!userRequestDto.credentials().password().equals(foundUser.getCredentials().getPassword())
-                || !userRequestDto.credentials().username().equals(foundUser.getCredentials().getUsername())) {
-            throw new BadRequestException("Credentials don't match");
-
-        }
+        validateCredentialsMatch(userRequestDto.credentials(), foundUser);
 
         // erorr if profile is null
         if (userRequestDto.profile() == null) {
