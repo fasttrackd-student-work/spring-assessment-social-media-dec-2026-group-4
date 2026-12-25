@@ -4,9 +4,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 import com.cooksys.social_media.services.ValidateService;
-
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -26,8 +24,8 @@ public class ValidateController {
         return validateService.usernameExists(username);
     }
 
-    @GetMapping("/username/available/{username}")
-    public boolean usernameAvailable(String username) {
+    @GetMapping("/username/available/@{username}")
+    public boolean usernameAvailable(@PathVariable String username) {
         return validateService.usernameAvailable(username);
     }
 }
