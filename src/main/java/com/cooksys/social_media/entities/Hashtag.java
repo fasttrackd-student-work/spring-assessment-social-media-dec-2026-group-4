@@ -11,6 +11,7 @@ import jakarta.persistence.ManyToMany;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
 @NoArgsConstructor
@@ -21,10 +22,11 @@ public class Hashtag {
     @GeneratedValue
     private Integer id;
 
-    @Column(nullable = false, unique = false)
+    @Column(nullable = false, unique = true)
     private String label;
 
     @Column(nullable = false)
+    @CreationTimestamp
     private Timestamp firstUsed;
 
     @Column(nullable = false)

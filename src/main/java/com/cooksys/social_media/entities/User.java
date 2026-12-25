@@ -18,6 +18,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
 
 @Table(name = "user_table")
 @Entity
@@ -32,6 +33,7 @@ public class User {
     private boolean deleted;
 
     @Column(nullable = false)
+    @CreationTimestamp
     private Timestamp joined;
 
     @OneToMany(mappedBy = "author")
