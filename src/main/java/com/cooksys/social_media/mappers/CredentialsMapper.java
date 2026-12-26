@@ -8,7 +8,7 @@ import com.cooksys.social_media.embeddables.Credentials;
 @Mapper(componentModel = "spring")
 public interface CredentialsMapper {
 
-    Credentials dToToEntity(CredentialsDto credentialsDto);
+    Credentials dtoToEntity(CredentialsDto credentialsDto);
 
     CredentialsDto entityToDto(Credentials credentials);
 
