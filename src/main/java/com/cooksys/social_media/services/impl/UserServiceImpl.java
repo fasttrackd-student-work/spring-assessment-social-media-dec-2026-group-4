@@ -16,6 +16,8 @@ import lombok.RequiredArgsConstructor;
 
 import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.exceptions.BadRequestException;
+import com.cooksys.social_media.exceptions.NotAuthorizedException;
+import com.cooksys.social_media.exceptions.NotFoundException;
 import com.cooksys.social_media.model.tweet.TweetResponseDto;
 import com.cooksys.social_media.model.user.CredentialsDto;
 import com.cooksys.social_media.model.user.UserRequestDto;
@@ -36,12 +38,12 @@ public class UserServiceImpl implements UserService {
 
         // no active user, throw error
         if (optionalUser.isEmpty() || optionalUser.get().isDeleted()) {
-            throw new BadRequestException("No active user found");
+            throw new NotFoundException("No active user found");
         }
         return optionalUser.get();
     }
 
-    // helper method that returns false if credential is null or any credential value is null/blank 
+    // helper method that checks if credential is null or any credential value is null/blank 
     private void validateCredentialsPresent(UserRequestDto userRequestDto) {
         if (userRequestDto.credentials() == null
                 || userRequestDto.credentials().username() == null
@@ -52,10 +54,11 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    // helper method that checks if credentials match
     private void validateCredentialsMatch(CredentialsDto credentialsDto, User user) {
         if (!credentialsDto.password().equals(user.getCredentials().getPassword())
                 || !credentialsDto.username().equals(user.getCredentials().getUsername())) {
-            throw new BadRequestException("Credentials don't match");
+            throw new NotAuthorizedException("Credentials don't match");
         }
     }
 
