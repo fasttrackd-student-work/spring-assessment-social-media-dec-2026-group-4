@@ -5,16 +5,12 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
-
 import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
-
 import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.mappers.CredentialsMapper;
 import com.cooksys.social_media.mappers.ProfileMapper;
-
 import lombok.RequiredArgsConstructor;
-
 import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.exceptions.BadRequestException;
 import com.cooksys.social_media.exceptions.NotAuthorizedException;
@@ -53,8 +49,7 @@ public class UserServiceImpl implements UserService {
     }
 
     private void validateCredentialsMatch(CredentialsDto credentialsDto, User user) {
-        if (!credentialsDto.password().equals(user.getCredentials().getPassword())
-                || !credentialsDto.username().equals(user.getCredentials().getUsername())) {
+        if (!credentialsDto.password().equals(user.getCredentials().getPassword()) || !credentialsDto.username().equals(user.getCredentials().getUsername())) {
             throw new NotAuthorizedException("Credentials don't match");
         }
     }
