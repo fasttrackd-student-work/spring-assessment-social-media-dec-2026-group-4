@@ -4,6 +4,8 @@ import com.cooksys.social_media.entities.Hashtag;
 import com.cooksys.social_media.entities.Tweet;
 import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.exceptions.BadRequestException;
+import com.cooksys.social_media.exceptions.NotFoundException;
+import com.cooksys.social_media.mappers.HashtagMapper;
 import com.cooksys.social_media.mappers.tweet.TweetMapper;
 import com.cooksys.social_media.model.tweet.ContextDto;
 import com.cooksys.social_media.model.tweet.HashtagDto;
@@ -34,6 +36,11 @@ public class TweetServiceImpl implements TweetService {
     private final UserService userService;
 
     private final HashtagRepository hashtagRepository;
+    private final HashtagMapper hashtagMapper;
+
+    private Tweet getActiveTweetById(Integer id) {
+        return tweetRepository.findByIdAndDeletedFalse(id).orElseThrow(() -> new NotFoundException("Tweet is no longer active"));
+    }
 
     private void verifyTweetContent(String content) {
         if (content == null || content.isBlank()) {
@@ -126,8 +133,7 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public TweetResponseDto getTweetById(Integer id) {
-        Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id).orElseThrow(() -> new BadRequestException("Tweet is no longer active"));
-        return tweetMapper.entityToResponseDto(tweet);
+        return tweetMapper.entityToResponseDto(getActiveTweetById(id));
     }
 
     @Override
@@ -151,7 +157,7 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<HashtagDto> getTweetTags(Integer id) {
-        return null;
+        return hashtagMapper.entitiesToDto(getActiveTweetById(id).getHashtags());
     }
 
     @Override
