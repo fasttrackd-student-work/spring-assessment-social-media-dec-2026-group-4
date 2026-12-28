@@ -9,6 +9,7 @@ import com.cooksys.social_media.model.user.UserResponseDto;
 import com.cooksys.social_media.services.TweetService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -41,8 +42,9 @@ public class TweetController {
     }
 
     @PostMapping("/{id}/like")
-    public void likeTweet(@PathVariable Integer id, @RequestBody CredentialsDto credentialsDto) {
+    public ResponseEntity<Void> likeTweet(@PathVariable Integer id, @RequestBody CredentialsDto credentialsDto) {
         tweetService.likeTweet(id, credentialsDto);
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/{id}/reply")

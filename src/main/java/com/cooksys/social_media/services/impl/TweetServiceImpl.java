@@ -18,6 +18,7 @@ import com.cooksys.social_media.services.TweetService;
 import com.cooksys.social_media.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.util.*;
@@ -108,6 +109,7 @@ public class TweetServiceImpl implements TweetService {
         tweet.setAuthor(foundUser);
         tweet.setHashtags(hashtags);
         tweet.setMentionedBy(userMentions);
+        tweet.setLikedBy(new ArrayList<>());
 
         Tweet createdTweet = tweetRepository.saveAndFlush(tweet);
 
@@ -136,16 +138,27 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
+    @Transactional
     public void likeTweet(Integer id, CredentialsDto credentialsDto) {
+        Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id).orElseThrow(() -> new BadRequestException("No active tweet found"));
+
+        User user = userService.authenticate(credentialsDto);
+
+        user.getLikes().add(tweet);
+
+        tweet.getLikedBy().add(user);
     }
 
     @Override
     public TweetResponseDto replyToTweet(Integer id, TweetRequestDto tweetRequestDto) {
+
+        // change Tweet inReplyTo and List<Tweet> replies
         return null;
     }
 
     @Override
     public TweetResponseDto repostTweet(Integer id, CredentialsDto credentialsDto) {
+        // change Tweet repostOf and List<Tweet> reposts
         return null;
     }
 

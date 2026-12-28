@@ -99,6 +99,7 @@ public class UserServiceImpl implements UserService {
             user.setCredentials(credentialsMapper.dtoToEntity(userRequestDto.credentials()));
             user.setProfile(profileMapper.dtoToEntity(userRequestDto.profile()));
             user.setMentions(new ArrayList<>());
+            user.setLikes(new ArrayList<>());
             user.setDeleted(false);
             return userMapper.entityToResponseDto(userRepository.saveAndFlush(user));
         }
