@@ -5,7 +5,9 @@ import org.springframework.stereotype.Repository;
 
 import com.cooksys.social_media.entities.Hashtag;
 
+import java.util.Optional;
+
 @Repository
 public interface HashtagRepository extends JpaRepository<Hashtag, Integer> {
-    
+    Optional<Hashtag> findByLabel(String label);
 }

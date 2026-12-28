@@ -1,5 +1,9 @@
 package com.cooksys.social_media.services.impl;
 
+import com.cooksys.social_media.entities.Hashtag;
+import com.cooksys.social_media.entities.Tweet;
+import com.cooksys.social_media.entities.User;
+import com.cooksys.social_media.exceptions.BadRequestException;
 import com.cooksys.social_media.mappers.tweet.TweetMapper;
 import com.cooksys.social_media.model.tweet.ContextDto;
 import com.cooksys.social_media.model.tweet.HashtagDto;
@@ -7,12 +11,17 @@ import com.cooksys.social_media.model.tweet.TweetRequestDto;
 import com.cooksys.social_media.model.tweet.TweetResponseDto;
 import com.cooksys.social_media.model.user.CredentialsDto;
 import com.cooksys.social_media.model.user.UserResponseDto;
+import com.cooksys.social_media.repositories.HashtagRepository;
 import com.cooksys.social_media.repositories.TweetRepository;
+import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.TweetService;
+import com.cooksys.social_media.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.sql.Timestamp;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -21,19 +30,104 @@ public class TweetServiceImpl implements TweetService {
     private final TweetRepository tweetRepository;
     private final TweetMapper tweetMapper;
 
+    private final UserRepository userRepository;
+    private final UserService userService;
+
+    private final HashtagRepository hashtagRepository;
+
+    private void verifyTweetContent(String content) {
+        if (content == null || content.isBlank()) {
+            throw new BadRequestException("Tweet content is missing");
+        }
+    }
+
+    private Set<String> extractTweetHashtags(String content) {
+        return Arrays.stream(content
+                .split("\\s+"))
+                .filter(s -> s.startsWith("#"))
+                .collect(Collectors.toSet());
+    }
+
+    private Set<String> extractTweetMentions(String content) {
+        return Arrays.stream(content
+                .split("\\s+"))
+                .filter(s -> s.startsWith("@"))
+                .collect(Collectors.toSet());
+    }
+
+    private List<Hashtag> createHashtags(Set<String> hashtags) {
+        List<Hashtag> results = new ArrayList<>();
+        Timestamp now = new Timestamp(System.currentTimeMillis());
+
+        for (String hashtag : hashtags) {
+            String label = hashtag.substring(1);
+
+            Optional<Hashtag> optionalHashtag = hashtagRepository.findByLabel(label);
+            if (optionalHashtag.isPresent()) {
+                optionalHashtag.get().setLastUsed(now);
+                results.add(optionalHashtag.get());
+            } else {
+                Hashtag h = new Hashtag();
+                h.setLabel(label);
+                h.setTweets(new ArrayList<>());
+                h.setLastUsed(now);
+                results.add(h);
+            }
+        }
+
+        return hashtagRepository.saveAllAndFlush(results);
+    }
+
+    private List<User> mapMentionsToUsers(Set<String> mentions) {
+        List<User> results = new ArrayList<>();
+
+        for (String mentionedUsername : mentions) {
+            Optional<User> user = userRepository.findByCredentials_UsernameAndDeletedFalse(mentionedUsername.substring(1));
+            if (user.isPresent()) results.add(user.get());
+        }
+
+        return results;
+    }
+
     @Override
     public List<TweetResponseDto> getAllTweets() {
-        return null;
+        return tweetMapper.entitiesToResponseDtos(tweetRepository.findAllByDeletedFalseOrderByPostedDesc());
     }
 
     @Override
     public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto) {
-        return null;
+        verifyTweetContent(tweetRequestDto.content());
+        User foundUser = userService.authenticate(tweetRequestDto.credentials());
+
+        Tweet tweet = tweetMapper.requestDtoToEntity(tweetRequestDto);
+
+        List<Hashtag> hashtags = createHashtags(extractTweetHashtags(tweet.getContent()));
+
+        List<User> userMentions = mapMentionsToUsers(extractTweetMentions(tweet.getContent()));
+
+        tweet.setAuthor(foundUser);
+        tweet.setHashtags(hashtags);
+        tweet.setMentionedBy(userMentions);
+
+        Tweet createdTweet = tweetRepository.saveAndFlush(tweet);
+
+        for (User user : userMentions) {
+            user.getMentions().add(createdTweet);
+        }
+        for (Hashtag hashtag : hashtags) {
+            hashtag.getTweets().add(createdTweet);
+        }
+
+        userRepository.flush();
+        hashtagRepository.flush();
+
+        return tweetMapper.entityToResponseDto(createdTweet);
     }
 
     @Override
     public TweetResponseDto getTweetById(Integer id) {
-        return null;
+        Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id).orElseThrow(() -> new BadRequestException("Tweet is no longer active"));
+        return tweetMapper.entityToResponseDto(tweet);
     }
 
     @Override
