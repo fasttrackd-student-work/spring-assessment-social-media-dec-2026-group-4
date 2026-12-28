@@ -1,15 +1,20 @@
 package com.cooksys.social_media.services.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+
 import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
+
 import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.mappers.CredentialsMapper;
 import com.cooksys.social_media.mappers.ProfileMapper;
+
 import lombok.RequiredArgsConstructor;
+
 import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.exceptions.BadRequestException;
 import com.cooksys.social_media.exceptions.NotAuthorizedException;
@@ -47,11 +52,21 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    // helper method that checks if credentials match
     private void validateCredentialsMatch(CredentialsDto credentialsDto, User user) {
-        if (!credentialsDto.password().equals(user.getCredentials().getPassword()) || !credentialsDto.username().equals(user.getCredentials().getUsername())) {
+        if (!credentialsDto.password().equals(user.getCredentials().getPassword())
+                || !credentialsDto.username().equals(user.getCredentials().getUsername())) {
             throw new NotAuthorizedException("Credentials don't match");
         }
+    }
+
+    @Override
+    public User authenticate(CredentialsDto credentialsDto) {
+        validateCredentialsPresent(credentialsDto);
+
+        User foundUser = getUserByUsername(credentialsDto.username());
+        validateCredentialsMatch(credentialsDto, foundUser);
+
+        return foundUser;
     }
 
     @Override
@@ -82,6 +97,7 @@ public class UserServiceImpl implements UserService {
             User user = userMapper.requestDtoToEntity(userRequestDto);
             user.setCredentials(credentialsMapper.dtoToEntity(userRequestDto.credentials()));
             user.setProfile(profileMapper.dtoToEntity(userRequestDto.profile()));
+            user.setMentions(new ArrayList<>());
             user.setDeleted(false);
             return userMapper.entityToResponseDto(userRepository.saveAndFlush(user));
         }
