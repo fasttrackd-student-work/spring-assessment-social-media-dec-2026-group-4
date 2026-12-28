@@ -158,7 +158,7 @@ public class UserServiceImpl implements UserService {
 
         validateCredentialsMatch(credentialsDto, requestingUser);
 
-        User userToFollow = userRepository.findByCredentials_UsernameAndDeletedFalse(username).orElseThrow(() -> new NotFoundException("Requested user is not active"));
+        User userToFollow = getUserByUsername(username);
 
         if (requestingUser.getFollowing().contains(userToFollow))
             throw new BadRequestException("Already following user");
@@ -176,7 +176,7 @@ public class UserServiceImpl implements UserService {
 
         validateCredentialsMatch(credentialsDto, requestingUser);
 
-        User userToUnfollow = userRepository.findByCredentials_UsernameAndDeletedFalse(username).orElseThrow(() -> new NotFoundException("Requested user is not active"));
+        User userToUnfollow = getUserByUsername(username);
 
         if (!requestingUser.getFollowing().contains(userToUnfollow))
             throw new BadRequestException("Already not following user");
