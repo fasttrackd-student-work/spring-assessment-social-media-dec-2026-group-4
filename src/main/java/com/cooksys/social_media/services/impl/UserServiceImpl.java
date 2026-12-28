@@ -1,5 +1,6 @@
 package com.cooksys.social_media.services.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,7 +33,6 @@ public class UserServiceImpl implements UserService {
     private final CredentialsMapper credentialsMapper;
     private final ProfileMapper profileMapper;
 
-    // helper method to get user by username
     private User getUserByUsername(String username) {
         Optional<User> optionalUser = userRepository.findByCredentials_Username(username);
 
@@ -43,23 +43,31 @@ public class UserServiceImpl implements UserService {
         return optionalUser.get();
     }
 
-    // helper method that checks if credential is null or any credential value is null/blank 
-    private void validateCredentialsPresent(UserRequestDto userRequestDto) {
-        if (userRequestDto.credentials() == null
-                || userRequestDto.credentials().username() == null
-                || userRequestDto.credentials().username().isBlank()
-                || userRequestDto.credentials().password() == null
-                || userRequestDto.credentials().password().isBlank()) {
+    private void validateCredentialsPresent(CredentialsDto credentialsDto) {
+        if (credentialsDto == null
+                || credentialsDto.username() == null
+                || credentialsDto.username().isBlank()
+                || credentialsDto.password() == null
+                || credentialsDto.password().isBlank()) {
             throw new BadRequestException("Credentials are required");
         }
     }
 
-    // helper method that checks if credentials match
     private void validateCredentialsMatch(CredentialsDto credentialsDto, User user) {
         if (!credentialsDto.password().equals(user.getCredentials().getPassword())
                 || !credentialsDto.username().equals(user.getCredentials().getUsername())) {
             throw new NotAuthorizedException("Credentials don't match");
         }
+    }
+
+    @Override
+    public User authenticate(CredentialsDto credentialsDto) {
+        validateCredentialsPresent(credentialsDto);
+
+        User foundUser = getUserByUsername(credentialsDto.username());
+        validateCredentialsMatch(credentialsDto, foundUser);
+
+        return foundUser;
     }
 
     @Override
@@ -70,7 +78,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserResponseDto createUser(UserRequestDto userRequestDto) {
         // error if credentials is null or username or password null/blank
-        validateCredentialsPresent(userRequestDto);
+        validateCredentialsPresent(userRequestDto.credentials());
         
         // error if profile is null or email is null/blank
         if (userRequestDto.profile() == null || userRequestDto.profile().email() == null || userRequestDto.profile().email().isBlank()) {
@@ -90,6 +98,7 @@ public class UserServiceImpl implements UserService {
             User user = userMapper.requestDtoToEntity(userRequestDto);
             user.setCredentials(credentialsMapper.dtoToEntity(userRequestDto.credentials()));
             user.setProfile(profileMapper.dtoToEntity(userRequestDto.profile()));
+            user.setMentions(new ArrayList<>());
             user.setDeleted(false);
             return userMapper.entityToResponseDto(userRepository.saveAndFlush(user));
         }
@@ -106,7 +115,7 @@ public class UserServiceImpl implements UserService {
         User foundUser = getUserByUsername(username);
 
         // error if credentials is null or any fields in credentials are null/blank
-        validateCredentialsPresent(userRequestDto);
+        validateCredentialsPresent(userRequestDto.credentials());
 
         // error if credentials don't match
         validateCredentialsMatch(userRequestDto.credentials(), foundUser);
