@@ -226,7 +226,7 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<TweetResponseDto> getTweetReplies(Integer id) {
-        return null;
+        return tweetMapper.entitiesToResponseDtos(getActiveTweetById(id).getReplies());
     }
 
     @Override
