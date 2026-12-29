@@ -42,9 +42,8 @@ public class TweetController {
     }
 
     @PostMapping("/{id}/like")
-    public ResponseEntity<Void> likeTweet(@PathVariable Integer id, @RequestBody CredentialsDto credentialsDto) {
+    public void likeTweet(@PathVariable Integer id, @RequestBody CredentialsDto credentialsDto) {
         tweetService.likeTweet(id, credentialsDto);
-        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/{id}/reply")
