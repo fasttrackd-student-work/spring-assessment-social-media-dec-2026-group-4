@@ -4,9 +4,11 @@ import com.cooksys.social_media.entities.Hashtag;
 import com.cooksys.social_media.entities.Tweet;
 import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.exceptions.BadRequestException;
+import com.cooksys.social_media.exceptions.NotAuthorizedException;
 import com.cooksys.social_media.exceptions.NotFoundException;
 import com.cooksys.social_media.mappers.HashtagMapper;
 import com.cooksys.social_media.mappers.tweet.TweetMapper;
+import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.model.tweet.ContextDto;
 import com.cooksys.social_media.model.tweet.HashtagDto;
 import com.cooksys.social_media.model.tweet.TweetRequestDto;
@@ -36,6 +38,7 @@ public class TweetServiceImpl implements TweetService {
 
     private final UserRepository userRepository;
     private final UserService userService;
+    private final UserMapper userMapper;
 
     private final HashtagRepository hashtagRepository;
     private final HashtagMapper hashtagMapper;
@@ -151,7 +154,17 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public TweetResponseDto deleteTweet(Integer id, CredentialsDto credentialsDto) {
-        return null;
+        Tweet tweetToDelete = getActiveTweetById(id);
+
+        User user = userService.authenticate(credentialsDto);
+        
+        if (tweetToDelete.getAuthor() != user) {
+            throw new NotAuthorizedException("That user can't delete that tweet");
+        }
+
+        tweetToDelete.setDeleted(true);
+
+        return tweetMapper.entityToResponseDto(tweetRepository.saveAndFlush(tweetToDelete));
     }
 
     @Override
@@ -161,9 +174,11 @@ public class TweetServiceImpl implements TweetService {
 
         User user = userService.authenticate(credentialsDto);
 
-        user.getLikes().add(tweet);
-
-        tweet.getLikedBy().add(user);
+        // liking a tweet more than once only counts the first time
+        if (!tweet.getLikedBy().contains(user)) {
+            user.getLikes().add(tweet);
+            tweet.getLikedBy().add(user);
+        }
     }
 
     @Override
@@ -212,7 +227,7 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<UserResponseDto> getTweetLikes(Integer id) {
-        return null;
+        return userMapper.entitiesToResponseDtos(getActiveTweetById(id).getLikedBy());
     }
 
     @Override
@@ -222,12 +237,12 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<TweetResponseDto> getTweetReplies(Integer id) {
-        return null;
+        return tweetMapper.entitiesToResponseDtos(getActiveTweetById(id).getReplies());
     }
 
     @Override
     public List<TweetResponseDto> getTweetReposts(Integer id) {
-        return null;
+        return tweetMapper.entitiesToResponseDtos(getActiveTweetById(id).getReposts());
     }
 
     @Override

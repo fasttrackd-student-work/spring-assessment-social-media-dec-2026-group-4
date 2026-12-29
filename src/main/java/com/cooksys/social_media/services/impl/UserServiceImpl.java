@@ -8,10 +8,12 @@ import org.springframework.stereotype.Service;
 import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
 import com.cooksys.social_media.mappers.UserMapper;
+import com.cooksys.social_media.mappers.tweet.TweetMapper;
 import com.cooksys.social_media.mappers.CredentialsMapper;
 import com.cooksys.social_media.mappers.ProfileMapper;
 import lombok.RequiredArgsConstructor;
 import com.cooksys.social_media.entities.User;
+import com.cooksys.social_media.entities.Tweet;
 import com.cooksys.social_media.exceptions.BadRequestException;
 import com.cooksys.social_media.exceptions.NotAuthorizedException;
 import com.cooksys.social_media.exceptions.NotFoundException;
@@ -29,6 +31,7 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final CredentialsMapper credentialsMapper;
     private final ProfileMapper profileMapper;
+    private final TweetMapper tweetMapper;
 
     // helper method to get user by username
     private User getUserByUsername(String username) {
@@ -199,26 +202,49 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public List<TweetResponseDto> getFeed(String username) {
-        return null;
+        // error if no such active user
+        User foundUser = getUserByUsername(username);
+
+        // get all tweets of user
+        List<Tweet> tweets = foundUser.getTweets();
+
+        // get all tweets of who user is following
+        for (User following : foundUser.getFollowing()) {
+            tweets.addAll(following.getTweets());
+        }
+        
+        return tweetMapper.entitiesToResponseDtos(tweets);
     }
 
     @Override
     public List<TweetResponseDto> getTweets(String username) {
-        return null;
+        // error if no such active user
+        User foundUser = getUserByUsername(username);
+        
+        return tweetMapper.entitiesToResponseDtos(foundUser.getTweets());
     }
 
     @Override
     public List<TweetResponseDto> getMentions(String username) {
-        return null;
+        // error if no such active user
+        User foundUser = getUserByUsername(username);
+        
+        return tweetMapper.entitiesToResponseDtos(foundUser.getMentions());
     }
 
     @Override
     public List<UserResponseDto> getFollowers(String username) {
-        return null;
+        // error if no such active user
+        User foundUser = getUserByUsername(username);
+        
+        return userMapper.entitiesToResponseDtos(foundUser.getFollowers());
     }
 
     @Override
     public List<UserResponseDto> getFollowing(String username) {
-        return null;
+        // error if no such active user
+        User foundUser = getUserByUsername(username);
+        
+        return userMapper.entitiesToResponseDtos(foundUser.getFollowing());
     }
 }

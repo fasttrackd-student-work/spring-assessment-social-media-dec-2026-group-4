@@ -11,4 +11,5 @@ import java.util.Optional;
 public interface TweetRepository extends JpaRepository<Tweet, Integer> {
     List<Tweet> findAllByDeletedFalseOrderByPostedDesc();
     Optional<Tweet> findByIdAndDeletedFalse(Integer id);
+    List<Tweet> findAllByDeletedFalseAndHashtagsLabel(String label);
 }
