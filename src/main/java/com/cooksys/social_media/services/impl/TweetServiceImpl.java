@@ -17,6 +17,7 @@ import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.TweetService;
 import com.cooksys.social_media.services.UserService;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -84,7 +85,9 @@ public class TweetServiceImpl implements TweetService {
 
         for (String mentionedUsername : mentions) {
             Optional<User> user = userRepository.findByCredentials_UsernameAndDeletedFalse(mentionedUsername.substring(1));
-            if (user.isPresent()) results.add(user.get());
+            if (user.isPresent()) {
+                results.add(user.get());
+            }
         }
 
         return results;
@@ -98,6 +101,7 @@ public class TweetServiceImpl implements TweetService {
     @Override
     public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto) {
         verifyTweetContent(tweetRequestDto.content());
+
         User foundUser = userService.authenticate(tweetRequestDto.credentials());
 
         Tweet tweet = tweetMapper.requestDtoToEntity(tweetRequestDto);
@@ -110,6 +114,7 @@ public class TweetServiceImpl implements TweetService {
         tweet.setHashtags(hashtags);
         tweet.setMentionedBy(userMentions);
         tweet.setLikedBy(new ArrayList<>());
+        tweet.setReposts(new ArrayList<>());
 
         Tweet createdTweet = tweetRepository.saveAndFlush(tweet);
 
@@ -157,9 +162,25 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
+    @Transactional
     public TweetResponseDto repostTweet(Integer id, CredentialsDto credentialsDto) {
-        // change Tweet repostOf and List<Tweet> reposts
-        return null;
+        // find tweet being reposted
+        Tweet tweetBeingReposted = tweetRepository.findByIdAndDeletedFalse(id).orElseThrow(() -> new BadRequestException("No active tweet found"));
+
+        // verify user that is reposting
+        User user = userService.authenticate(credentialsDto);
+
+        // create tweet with no content for found user
+        Tweet repostTweet = tweetMapper.requestDtoToEntity(new TweetRequestDto(null, credentialsDto));
+        repostTweet.setAuthor(user);
+        repostTweet.setLikedBy(new ArrayList<>());
+        repostTweet.setReposts(new ArrayList<>());
+
+        // set up repost relationship between both tweets
+        tweetBeingReposted.getReposts().add(repostTweet);
+        repostTweet.setRepostOf(tweetBeingReposted);
+
+        return tweetMapper.entityToResponseDto(tweetRepository.saveAndFlush(repostTweet));
     }
 
     @Override
