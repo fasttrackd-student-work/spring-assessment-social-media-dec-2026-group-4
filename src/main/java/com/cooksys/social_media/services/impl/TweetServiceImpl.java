@@ -7,6 +7,7 @@ import com.cooksys.social_media.exceptions.BadRequestException;
 import com.cooksys.social_media.exceptions.NotFoundException;
 import com.cooksys.social_media.mappers.HashtagMapper;
 import com.cooksys.social_media.mappers.tweet.TweetMapper;
+import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.model.tweet.ContextDto;
 import com.cooksys.social_media.model.tweet.HashtagDto;
 import com.cooksys.social_media.model.tweet.TweetRequestDto;
@@ -36,6 +37,7 @@ public class TweetServiceImpl implements TweetService {
 
     private final UserRepository userRepository;
     private final UserService userService;
+    private final UserMapper userMapper;
 
     private final HashtagRepository hashtagRepository;
     private final HashtagMapper hashtagMapper;
@@ -155,9 +157,11 @@ public class TweetServiceImpl implements TweetService {
 
         User user = userService.authenticate(credentialsDto);
 
-        user.getLikes().add(tweet);
-
-        tweet.getLikedBy().add(user);
+        // liking a tweet more than once only counts the first time
+        if (!tweet.getLikedBy().contains(user)) {
+            user.getLikes().add(tweet);
+            tweet.getLikedBy().add(user);
+        }
     }
 
     @Override
@@ -196,7 +200,7 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<UserResponseDto> getTweetLikes(Integer id) {
-        return null;
+        return userMapper.entitiesToResponseDtos(getActiveTweetById(id).getLikedBy());
     }
 
     @Override
