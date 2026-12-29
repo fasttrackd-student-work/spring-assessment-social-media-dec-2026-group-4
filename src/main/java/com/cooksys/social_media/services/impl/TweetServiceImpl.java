@@ -100,13 +100,8 @@ public class TweetServiceImpl implements TweetService {
         return results;
     }
 
-    @Override
-    public List<TweetResponseDto> getAllTweets() {
-        return tweetMapper.entitiesToResponseDtos(tweetRepository.findAllByDeletedFalseOrderByPostedDesc());
-    }
-
-    @Override
-    public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto) {
+    // helper method to create tweet with optional inReplyTo field (used when creating simple and reply tweets)
+    private Tweet createTweet(TweetRequestDto tweetRequestDto, Tweet inReplyTo) {
         verifyTweetContent(tweetRequestDto.content());
 
         User foundUser = userService.authenticate(tweetRequestDto.credentials());
@@ -122,6 +117,7 @@ public class TweetServiceImpl implements TweetService {
         tweet.setMentionedBy(userMentions);
         tweet.setLikedBy(new ArrayList<>());
         tweet.setReposts(new ArrayList<>());
+        tweet.setInReplyTo(inReplyTo);
 
         Tweet createdTweet = tweetRepository.saveAndFlush(tweet);
 
@@ -135,7 +131,17 @@ public class TweetServiceImpl implements TweetService {
         userRepository.flush();
         hashtagRepository.flush();
 
-        return tweetMapper.entityToResponseDto(createdTweet);
+        return createdTweet;
+    }
+
+    @Override
+    public List<TweetResponseDto> getAllTweets() {
+        return tweetMapper.entitiesToResponseDtos(tweetRepository.findAllByDeletedFalseOrderByPostedDesc());
+    }
+
+    @Override
+    public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto) {
+        return tweetMapper.entityToResponseDto(createTweet(tweetRequestDto, null));
     }
 
     @Override
@@ -161,10 +167,20 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
+    @Transactional
     public TweetResponseDto replyToTweet(Integer id, TweetRequestDto tweetRequestDto) {
+        Tweet tweetBeingRepliedTo = tweetRepository.findByIdAndDeletedFalse(id).orElseThrow(() -> new BadRequestException("No active tweet found"));
 
-        // change Tweet inReplyTo and List<Tweet> replies
-        return null;
+        // error if credentials missing or don't match
+        userService.authenticate(tweetRequestDto.credentials());
+
+        // create tweet with inReplyTo set to original tweet
+        Tweet replyTweet = createTweet(tweetRequestDto, tweetBeingRepliedTo);
+
+        // add reply tweet to list of replies
+        tweetBeingRepliedTo.getReplies().add(replyTweet);
+
+        return tweetMapper.entityToResponseDto(tweetRepository.saveAndFlush(replyTweet));
     }
 
     @Override
