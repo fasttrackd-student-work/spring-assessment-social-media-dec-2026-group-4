@@ -93,6 +93,7 @@ public class TweetServiceImpl implements TweetService {
         return results;
     }
 
+    // helper method to create tweet with optional inReplyTo field (used when creating simple and reply tweets)
     private Tweet createTweet(TweetRequestDto tweetRequestDto, Tweet inReplyTo) {
         verifyTweetContent(tweetRequestDto.content());
 
