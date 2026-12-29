@@ -232,6 +232,6 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<UserResponseDto> getTweetMentions(Integer id) {
-        return null;
+        return userMapper.entitiesToResponseDtos(getActiveTweetById(id).getMentionedBy());
     }
 }
