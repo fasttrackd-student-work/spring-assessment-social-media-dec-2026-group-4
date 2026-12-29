@@ -157,7 +157,7 @@ public class TweetServiceImpl implements TweetService {
     @Override
     @Transactional
     public void likeTweet(Integer id, CredentialsDto credentialsDto) {
-        Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id).orElseThrow(() -> new BadRequestException("No active tweet found"));
+        Tweet tweet = getActiveTweetById(id);
 
         User user = userService.authenticate(credentialsDto);
 
@@ -187,7 +187,7 @@ public class TweetServiceImpl implements TweetService {
     @Transactional
     public TweetResponseDto repostTweet(Integer id, CredentialsDto credentialsDto) {
         // find tweet being reposted
-        Tweet tweetBeingReposted = tweetRepository.findByIdAndDeletedFalse(id).orElseThrow(() -> new BadRequestException("No active tweet found"));
+        Tweet tweetBeingReposted = getActiveTweetById(id);
 
         // verify user that is reposting
         User user = userService.authenticate(credentialsDto);
