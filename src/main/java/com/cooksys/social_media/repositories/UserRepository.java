@@ -15,4 +15,6 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     Optional<User> findByCredentials_UsernameAndDeletedFalse(String username);
 
     List<User> findAllByDeletedFalse();
+
+    boolean existsByCredentials_UsernameAndDeletedFalse(String username);
 }
