@@ -2,14 +2,17 @@ package com.cooksys.social_media.services;
 
 import java.util.List;
 
+import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.model.tweet.TweetResponseDto;
 import com.cooksys.social_media.model.user.CredentialsDto;
 import com.cooksys.social_media.model.user.UserRequestDto;
 import com.cooksys.social_media.model.user.UserResponseDto;
 
 public interface UserService {
+    User authenticate(CredentialsDto credentialsDto);
+
     List<UserResponseDto> getAllUsers();
-    
+
     UserResponseDto createUser(UserRequestDto userRequestDto);
 
     UserResponseDto getUser(String username);
