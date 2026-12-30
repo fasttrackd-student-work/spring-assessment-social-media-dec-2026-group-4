@@ -53,6 +53,36 @@ public class TweetServiceImpl implements TweetService {
         }
     }
 
+    private void setNestedReplies(Tweet tweet, List<Tweet> after, int depth) {
+        if (depth != 0 && !tweet.isDeleted()) after.add(tweet);
+
+        for (Tweet reply : tweet.getReplies()) {
+            setNestedReplies(reply, after, depth + 1);
+        }
+    }
+
+    private List<Tweet> getBeforeTweetChain(Tweet tweet) {
+        List<Tweet> before = new LinkedList<>();
+
+        Tweet curr = tweet.getInReplyTo();
+
+        while (curr != null) {
+            if (!curr.isDeleted()) before.addFirst(curr);
+            curr = curr.getInReplyTo();
+        }
+
+        return before;
+    }
+
+    private List<Tweet> getAfterTweetChain(Tweet tweet) {
+        List<Tweet> after = new ArrayList<>();
+        setNestedReplies(tweet, after, 0);
+
+        // Sort by oldest first
+        after.sort(Comparator.comparing(Tweet::getPosted));
+        return after;
+    }
+
     private Set<String> extractTweetHashtags(String content) {
         return Arrays.stream(content
                 .split("\\s+"))
@@ -157,7 +187,7 @@ public class TweetServiceImpl implements TweetService {
         Tweet tweetToDelete = getActiveTweetById(id);
 
         User user = userService.authenticate(credentialsDto);
-        
+
         if (tweetToDelete.getAuthor() != user) {
             throw new NotAuthorizedException("That user can't delete that tweet");
         }
@@ -232,7 +262,12 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public ContextDto getTweetContext(Integer id) {
-        return null;
+        Tweet tweet = getActiveTweetById(id);
+
+        List<TweetResponseDto> before = tweetMapper.entitiesToResponseDtos(getBeforeTweetChain(tweet));
+        List<TweetResponseDto> after = tweetMapper.entitiesToResponseDtos(getAfterTweetChain(tweet));
+
+        return new ContextDto(tweetMapper.entityToResponseDto(tweet), before, after);
     }
 
     @Override
